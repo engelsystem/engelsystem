@@ -72,6 +72,7 @@ use Illuminate\Support\Collection as SupportCollection;
  * @property-read Collection|State[]            $reservedGoodieByStates
  * @property-read Collection|UserAngelType[]    $confirmedUserAngelTypes
  * @property-read Collection|ShiftEntry[]       $freeloadedShiftEntries
+ * @property-read Collection|UserLanguage[]     $languages
  *
  * @method static QueryBuilder|User[] whereId($value)
  * @method static QueryBuilder|User[] whereName($value)
@@ -329,6 +330,11 @@ class User extends BaseModel
     public function freeloadedShiftEntries(): HasMany
     {
         return $this->hasMany(ShiftEntry::class, 'freeloaded_by');
+    }
+
+    public function languages(): HasMany
+    {
+        return $this->hasMany(UserLanguage::class);
     }
 
     public function getDisplayNameAttribute(): string
