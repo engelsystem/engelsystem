@@ -8,3 +8,4 @@ import './voucher';
 import './table-responsive-sticky-header';
 import './shift-filter';
 import './shift-calendar-search';
+import './spoken-languages';
