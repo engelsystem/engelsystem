@@ -843,3 +843,30 @@ msgstr "Plugin erfolgreich aktiviert"
 
 msgid "plugin.disable.success"
 msgstr "Plugin erfolgreich deaktiviert"
+
+msgid "oauth2.scope.profile"
+msgstr "Deinen Nick und Anzeigenamen"
+
+msgid "oauth2.scope.email"
+msgstr "Deine E-Mail-Adresse und ob sie bestätigt ist"
+
+msgid "oauth2.scope.angeltypes"
+msgstr "Deine Engeltypen"
+
+msgid "oauth2.scope.groups"
+msgstr "Deine Berechtigungsgruppen"
+
+msgid "oauth2.client.edit.success"
+msgstr "Der OAuth2-Client wurde erfolgreich gespeichert."
+
+msgid "oauth2.client.delete.success"
+msgstr "Der OAuth2-Client wurde erfolgreich gelöscht."
+
+msgid "oauth2.authorize.expired"
+msgstr "Die Autorisierungsanfrage ist abgelaufen, bitte versuche es erneut."
+
+msgid "oauth2.authorize.invalid"
+msgstr "Die Autorisierungsanfrage ist ungültig. Bitte wende dich an die Betreiber der Anwendung."
+
+msgid "settings.oauth2_applications.revoke.success"
+msgstr "Zugriff erfolgreich widerrufen."

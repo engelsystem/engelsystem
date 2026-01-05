@@ -13,6 +13,10 @@ use Engelsystem\Models\Message;
 use Engelsystem\Models\News;
 use Engelsystem\Models\NewsComment;
 use Engelsystem\Models\OAuth;
+use Engelsystem\Models\OAuth2AccessToken;
+use Engelsystem\Models\OAuth2AuthCode;
+use Engelsystem\Models\OAuth2Client;
+use Engelsystem\Models\OAuth2RefreshToken;
 use Engelsystem\Models\Privilege;
 use Engelsystem\Models\Question;
 use Engelsystem\Models\Session;
@@ -58,6 +62,10 @@ class FactoriesTest extends TestCase
             [News::class],
             [NewsComment::class],
             [OAuth::class],
+            [OAuth2AccessToken::class],
+            [OAuth2AuthCode::class],
+            [OAuth2Client::class],
+            [OAuth2RefreshToken::class],
             [PasswordReset::class],
             [PersonalData::class],
             [Privilege::class],
