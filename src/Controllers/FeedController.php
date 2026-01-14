@@ -73,7 +73,11 @@ class FeedController extends BaseController
 
         return $response->withView(
             'api/ical',
-            ['shiftEntries' => $shifts, 'timezoneTransitionStart' => $timezoneTransitionStart]
+            [
+                'shiftEntries' => $shifts,
+                'timezoneTransitionStart' => $timezoneTransitionStart,
+                'icalAlarms' => $user->settings->ical_alarms,
+            ]
         );
     }
 
