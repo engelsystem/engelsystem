@@ -94,6 +94,7 @@ class AngelTypesController extends BaseController
                 'contact_dect' => 'optional|length:0:255',
                 'contact_email' => 'optional|length:0:255',
                 'restricted' => 'optional|checked',
+                'shift_signup_before_arrival' => 'optional|checked',
                 'shift_self_signup' => 'optional|checked',
                 'show_on_dashboard' => 'optional|checked',
                 'hide_register' => 'optional|checked',
@@ -109,6 +110,7 @@ class AngelTypesController extends BaseController
             }
             $angelType->name = $data['name'];
             $angelType->restricted = (bool) $data['restricted'];
+            $angelType->shift_signup_before_arrival = (bool) $data['shift_signup_before_arrival'];
             $angelType->shift_self_signup = (bool) $data['shift_self_signup'];
             $angelType->show_on_dashboard = (bool) $data['show_on_dashboard'];
             $angelType->hide_register = (bool) $data['hide_register'];
