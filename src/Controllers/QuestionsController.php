@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Engelsystem\Controllers;
 
+use Engelsystem\Events\DataEvent;
+use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Helpers\Authenticator;
 use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Redirector;
@@ -23,6 +25,7 @@ class QuestionsController extends BaseController
 
     public function __construct(
         protected Authenticator $auth,
+        protected EventDispatcher $events,
         protected LoggerInterface $log,
         protected Question $question,
         protected Redirector $redirect,
@@ -96,6 +99,8 @@ class QuestionsController extends BaseController
                 'question' => $question->text,
             ]
         );
+
+        $this->events->dispatch(new DataEvent('question.created', ['question' => $question]));
 
         $this->addNotification('question.add.success');
 

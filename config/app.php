@@ -88,8 +88,11 @@ return [
 
         'news.created' => \Engelsystem\Events\Listener\News::class . '@created',
         'news.updated' => \Engelsystem\Events\Listener\News::class . '@updated',
+        'news.comment.created' => \Engelsystem\Events\Listener\News::class . '@commentCreated',
 
         'oauth2.login' => \Engelsystem\Events\Listener\OAuth2::class . '@login',
+
+        'question.created' => \Engelsystem\Events\Listener\Questions::class . '@created',
 
         'shifts.deleting' => \Engelsystem\Events\Listener\Shifts::class . '@deletingShiftsList',
         'model.engelsystem.location.deleting' =>
