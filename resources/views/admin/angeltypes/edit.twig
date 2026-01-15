@@ -52,6 +52,13 @@
                         'disabled': isSupporter,
                     },
                 ) }}
+                {% if not isSupporter %}
+                    {{ f.input('self_signup_token', __('angeltype.self_signup_token'), {
+                        'value': f.formData('self_signup_token', angelType ? angelType.self_signup_token : ''),
+                        'info': __('angeltype.self_signup_token.info'),
+                        'max_length': 255,
+                    }) }}
+                {% endif %}
                 {{ f.checkbox(
                     'shift_self_signup',
                     __('shift.self_signup'),
