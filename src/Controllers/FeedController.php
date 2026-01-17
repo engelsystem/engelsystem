@@ -67,6 +67,9 @@ class FeedController extends BaseController
         $username = preg_replace('/[^a-zA-Z0-9-_]/', '', $user->name);
         $filename = sprintf('%s-%s-shifts.ics', $appName, $username);
 
+        // Read alarm minutes from query param (0 or empty = no alarm)
+        $alarmMinutes = max(0, (int) $this->request->get('alarm', 0));
+
         $response = $this->withEtag($shifts)
             ->withHeader('content-type', 'text/calendar; charset=utf-8')
             ->withHeader('content-disposition', 'inline; filename=' . $filename);
@@ -76,7 +79,7 @@ class FeedController extends BaseController
             [
                 'shiftEntries' => $shifts,
                 'timezoneTransitionStart' => $timezoneTransitionStart,
-                'icalAlarms' => $user->settings->ical_alarms,
+                'alarmMinutes' => $alarmMinutes,
             ]
         );
     }
