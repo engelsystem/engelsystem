@@ -35,6 +35,7 @@ class SettingsController extends BaseController
         protected Confirmation $confirmation,
         protected LoggerInterface $log,
         protected Redirector $redirect,
+        protected Request $request,
         protected Response $response
     ) {
     }
