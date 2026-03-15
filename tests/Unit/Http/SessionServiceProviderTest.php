@@ -43,9 +43,12 @@ class SessionServiceProviderTest extends ServiceProviderTestCase
             ->onlyMethods(['isCli'])
             ->getMock();
 
-        $config = new Config([
-            'session' => ['driver' => 'native', 'name' => 'session', 'lifetime' => 2],
-        ]);
+        $config = new Config(['session' => [
+            'driver' => 'native',
+            'name' => 'session',
+            'lifetime' => 60 * 60 * 24 * 5, # 5 days
+            'anonymous_lifetime' => 60 * 30, # 30 min.
+        ]]);
 
         $serviceProvider->expects($this->exactly(3))
             ->method('isCli')
@@ -72,12 +75,12 @@ class SessionServiceProviderTest extends ServiceProviderTestCase
                 if ($matcher->numberOfInvocations() === 3) {
                     $this->assertSame(NativeSessionStorage::class, $parameters[0]);
                     $this->assertEquals([
-                    // 2 days
+                    // 30 min.
                     'options' => [
                         'cookie_secure' => true,
                         'cookie_httponly' => true,
                         'name' => 'session',
-                        'cookie_lifetime' => 172800,
+                        'cookie_lifetime' => 60 * 30, # 30 min.
                     ],
                     'handler' => null,
                     ], $parameters[1]);
@@ -89,17 +92,21 @@ class SessionServiceProviderTest extends ServiceProviderTestCase
                 }
                 if ($matcher->numberOfInvocations() === 5) {
                     $this->assertSame(DatabaseHandler::class, $parameters[0]);
+                    $this->assertEquals([
+                        'lifetime' => 60 * 60 * 24 * 5, # 5 days
+                        'anonymousLifetime' => 60 * 60 * 24 * 2, # 2 days
+                    ], $parameters[1]);
                     return $databaseHandler;
                 }
                 if ($matcher->numberOfInvocations() === 6) {
                     $this->assertSame(NativeSessionStorage::class, $parameters[0]);
                     $this->assertEquals([
-                    // 5 days
+                    // 2 days
                     'options' => [
                         'cookie_secure' => true,
                         'cookie_httponly' => true,
                         'name' => 'foobar',
-                        'cookie_lifetime' => 432000,
+                        'cookie_lifetime' => 60 * 60 * 24 * 2, # 2 days
                     ],
                     'handler' => $databaseHandler,
                     ], $parameters[1]);
@@ -155,7 +162,12 @@ class SessionServiceProviderTest extends ServiceProviderTestCase
 
         $serviceProvider->register();
         $serviceProvider->register(); // native handler
-        $config->set('session', ['driver' => 'pdo', 'name' => 'foobar', 'lifetime' => 5]);
+        $config->set('session', [
+            ...$config->get('session'),
+            'anonymous_lifetime' => 60 * 60 * 24 * 2, # 2 days
+            'driver' => 'pdo',
+            'name' => 'foobar',
+        ]);
         $serviceProvider->register(); // pdo handler
     }
 

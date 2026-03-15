@@ -628,10 +628,17 @@ return [
                     'warning' => 'config.warning_logout',
                     'write_back' => true,
                 ],
+                'session.anonymous_lifetime' => [
+                    'type' => 'number',
+                    'required' => true,
+                    'default' => 60 * 30, # 30 minutes
+                    'env' => 'SESSION_ANONYMOUS_LIFETIME',
+                    'write_back' => true,
+                ],
                 'session.lifetime' => [
                     'type' => 'number',
                     'required' => true,
-                    'default' => 30,
+                    'default' => 60 * 60 * 24 * 30, # 30 days
                     'env' => 'SESSION_LIFETIME',
                     'write_back' => true,
                 ],

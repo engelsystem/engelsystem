@@ -80,7 +80,7 @@ class AuthController extends BaseController
     {
         $previousPage = $this->session->get('previous_page');
 
-        $this->session->invalidate();
+        $this->session->invalidate((int) $this->config->get('session.lifetime'));
         $this->session->set('user_id', $user->id);
         $this->session->set('locale', $user->settings->language);
 
