@@ -110,7 +110,9 @@ class AngelTypesController extends BaseController
             }
             $angelType->name = $data['name'];
             $angelType->restricted = (bool) $data['restricted'];
-            $angelType->shift_signup_before_arrival = (bool) $data['shift_signup_before_arrival'];
+            if (config('signup_requires_arrival')) {
+                $angelType->shift_signup_before_arrival = (bool) $data['shift_signup_before_arrival'];
+            }
             $angelType->shift_self_signup = (bool) $data['shift_self_signup'];
             $angelType->show_on_dashboard = (bool) $data['show_on_dashboard'];
             $angelType->hide_register = (bool) $data['hide_register'];
