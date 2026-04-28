@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Engelsystem\Test\Unit\Controllers\Api;
 
 use Engelsystem\Controllers\Api\AngelTypeController;
+use Engelsystem\Controllers\Api\OwnAuth;
 use Engelsystem\Controllers\Api\Resources\AngelTypeResource;
 use Engelsystem\Controllers\Api\Resources\UserAngelTypeResource;
 use Engelsystem\Helpers\Authenticator;
@@ -16,11 +17,13 @@ use Engelsystem\Models\UserAngelType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\MockObject\MockObject;
 
 #[CoversMethod(AngelTypeController::class, 'index')]
 #[CoversMethod(AngelTypeResource::class, 'toArray')]
 #[CoversMethod(AngelTypeController::class, 'ofUser')]
 #[CoversMethod(UserAngelTypeResource::class, 'toArray')]
+#[CoversMethod(OwnAuth::class, 'hasPermission')]
 #[AllowMockObjectsWithoutExpectations]
 class AngelTypeControllerTest extends ApiBaseControllerTestCase
 {
@@ -99,5 +102,21 @@ class AngelTypeControllerTest extends ApiBaseControllerTestCase
 
         $this->expectException(ModelNotFoundException::class);
         $controller->ofUser($request);
+    }
+
+    public function testHasPermissionSelfWithApiOwn(): void
+    {
+        $user = User::factory()->create();
+
+        /** @var Authenticator|MockObject $auth */
+        $auth = $this->createMock(Authenticator::class);
+        $auth->method('user')->willReturn($user);
+        $auth->method('can')->with('api.own')->willReturn(true);
+
+        $controller = new AngelTypeController(new Response());
+        $controller->setAuth($auth);
+        $request = (new Request())->withAttribute('user_id', 'self');
+
+        $this->assertTrue($controller->hasPermission($request, 'ofUser'));
     }
 }
