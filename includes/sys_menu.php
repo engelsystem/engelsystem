@@ -1,5 +1,6 @@
 <?php
 
+use Engelsystem\Events\DataEvent;
 use Engelsystem\Models\Question;
 use Engelsystem\UserHintsRenderer;
 
@@ -98,6 +99,10 @@ function make_navigation(): array
     }
 
     $menu['Admin'] = [$admin_menu, $admin_menu ? null : 'hide', true];
+
+    $menu = event(new DataEvent('navigation_menu', [
+        'menu' => $menu,
+    ]))->menu;
 
     return $menu;
 }

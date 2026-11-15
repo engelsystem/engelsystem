@@ -2,6 +2,7 @@
 
 use Carbon\CarbonInterval;
 use Engelsystem\Database\Db;
+use Engelsystem\Events\DataEvent;
 use Engelsystem\Helpers\Carbon;
 use Engelsystem\Helpers\Goodie;
 use Engelsystem\Models\AngelType;
@@ -477,10 +478,19 @@ function user_ifsg_certificate_required_hint()
                 $user->license->ifsg_certificate || $user->license->ifsg_certificate_light
             )
         ) {
-            return sprintf(
+            $hint = sprintf(
                 __('angeltype.ifsg.required.info.here'),
                 '<a href="' . url('/settings/certificates') . '">' . __('ifsg.info') . '</a>'
             );
+            if (
+                $hint = event(new DataEvent('user_ifsg_certificate_required_hint', [
+                    'hint' => $hint,
+                    'user' => $user,
+                    'angeltype' => $angeltype,
+                ]))->hint
+            ) {
+                return $hint;
+            }
         }
     }
 
