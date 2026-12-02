@@ -44,7 +44,7 @@
                             <div class="mb-3{% if login_hidden %} d-none{% endif %}">
                                 <div class="input-group input-group-lg">
                                     <span class="input-group-text {{ m.type_text_class() }}">
-                                        {{ m.angel }}
+                                        {{ m.angel() }}
                                     </span>
                                     <label for="form_nick" class="visually-hidden">{{ __('general.nick') }}</label>
                                     <input
