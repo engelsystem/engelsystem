@@ -148,13 +148,34 @@
         </div>
 
         <div class="row">
-            <div class="col-6 col-md-12 mb-4">
+            <div class="col-6 col-md-6 mb-4">
                 <span id="badges" class="ref-id"></span>
                 <h3>Badges <a href="#badges" class="ref-link">{{ m.icon('link') }}</a></h3>
                 <p>
                     {% for type in types %}
                         <span class="badge bg-{{ type }}">{{ type|capitalize }}</span>
                     {% endfor %}
+                </p>
+            </div>
+            <div class="col-6 col-md-6 mb-4">
+                <span id="badges-colored" class="ref-id"></span>
+                <h4>Colored Badges <a href="#badges-colored" class="ref-link">{{ m.icon('link') }}</a></h4>
+                <p>
+                    {{ m.colored_badge('#abcdef') }}
+                    {{ m.colored_badge('#133742', 'Some Text') }}
+                    {{ m.colored_badge('#DEDBEF') }}
+                    {{ m.colored_badge('#123') }}
+                    {{ m.colored_badge('#424242', 'Badged') }}
+                    {{ m.colored_badge('#123400', 'Content') }}
+                </p>
+                <p>
+                    {{ m.colored_badge('#ff0000', 'Red') }}
+                    {{ m.colored_badge('#00ff00', 'Green') }}
+                    {{ m.colored_badge('#0000ff', 'Blue') }}
+                    {{ m.colored_badge('#ffffff', 'White') }}
+                    {{ m.colored_badge('#000000', 'Black') }}
+                    {{ m.colored_badge('#808080', 'Gray') }}
+                    {{ m.colored_badge('#7f7f7f', 'Lighter Gray') }}
                 </p>
             </div>
             <div class="col-6 col-md-12 mb-4">
