@@ -62,6 +62,11 @@ function admin_user()
             . '<input size="40" name="nick" value="' . htmlspecialchars($user_source->name)
             . '" class="form-control" maxlength="24" ' . ($user_nick_edit ? '' : 'disabled') . '>'
             . '</td></tr>' . "\n";
+        if (config('enable_pronoun')) {
+            $html .= '  <tr><td>' . __('settings.profile.pronoun') . '</td><td>'
+                . '<input size="40" name="pronoun" value="' . htmlspecialchars((string) $user_source->personalData->pronoun) . '" class="form-control" maxlength="15">'
+                . '</td></tr>' . "\n";
+        }
         $html .= '  <tr><td>' . __('Last login') . '</td><td><p class="help-block">'
             . ($user_source->last_login_at ? $user_source->last_login_at->format(__('general.datetime')) : '-')
             . '</p></td></tr>' . "\n";
@@ -369,6 +374,9 @@ function admin_user()
                 }
                 $user_source->save();
 
+                if (config('enable_pronoun')) {
+                    $user_source->personalData->pronoun = $request->postData('pronoun');
+                }
                 if (config('enable_full_name')) {
                     $user_source->personalData->first_name = $request->postData('first_name');
                     $user_source->personalData->last_name = $request->postData('last_name');
