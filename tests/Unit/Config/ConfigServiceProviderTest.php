@@ -130,6 +130,7 @@ class ConfigServiceProviderTest extends TestCase
         Env::getRepository()->set('VALUE_FROM_ENV', 'env value');
         Env::getRepository()->set('SOME_FOO', 'foo has a value');
         Env::getRepository()->set('MULTI_VAL', 'some, test,value');
+        Env::getRepository()->set('SUB_KEY', 'sub-value');
         Env::getRepository()->set('ANOTHER_BAR_FILE', $this->app->get('path.config') . '/secret_file');
 
         $serviceProvider = new ConfigServiceProvider($this->app);
@@ -144,6 +145,7 @@ class ConfigServiceProviderTest extends TestCase
         $this->assertEquals('env value', $conf['from_env']);
         $this->assertEquals('foo has a value', $conf['some_foo']);
         $this->assertEquals(['some', 'test', 'value'], $conf['multi_val']);
+        $this->assertEquals('sub-value', $conf['sub']['key'] ?? null);
         $this->assertEquals('something secret!' . PHP_EOL, $conf['another_bar']);
 
         $serviceProvider->boot();

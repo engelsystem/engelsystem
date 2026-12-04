@@ -383,17 +383,14 @@ return [
                 'night_shifts.start' => [
                     'type' => 'number',
                     'default' => 2,
-                    'env' => 'NIGHT_SHIFTS_START',
                 ],
                 'night_shifts.end' => [
                     'type' => 'number',
                     'default' => 8,
-                    'env' => 'NIGHT_SHIFTS_END',
                 ],
                 'night_shifts.multiplier' => [
                     'type' => 'number',
                     'default' => 2,
-                    'env' => 'NIGHT_SHIFTS_MULTIPLIER',
                 ],
             ],
         ],
@@ -612,7 +609,6 @@ return [
                     'type' => 'select',
                     'required' => true,
                     'default' => 'pdo',
-                    'env' => 'SESSION_DRIVER',
                     'warning' => 'config.warning_logout',
                     'write_back' => true,
                     'data' => [
@@ -624,7 +620,6 @@ return [
                     'type' => 'string',
                     'required' => true,
                     'default' => 'session',
-                    'env' => 'SESSION_NAME',
                     'warning' => 'config.warning_logout',
                     'write_back' => true,
                 ],
@@ -632,14 +627,12 @@ return [
                     'type' => 'number',
                     'required' => true,
                     'default' => 60 * 30, # 30 minutes
-                    'env' => 'SESSION_ANONYMOUS_LIFETIME',
                     'write_back' => true,
                 ],
                 'session.lifetime' => [
                     'type' => 'number',
                     'required' => true,
                     'default' => 60 * 60 * 24 * 30, # 30 days
-                    'env' => 'SESSION_LIFETIME',
                     'write_back' => true,
                 ],
                 'jwt_expiration_time' => [
