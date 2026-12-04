@@ -81,7 +81,7 @@ abstract class BaseConfigController extends BaseController
 
                 // Set ENV name
                 if (empty($config['env'])) {
-                    $config['env'] = Str::upper($name);
+                    $config['env'] = Str::replace('.', '_', Str::upper($name));
                     $this->options[$key]['config'][$name]['env'] = $config['env'];
                 }
 

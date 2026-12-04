@@ -153,6 +153,7 @@ class ConfigServiceProvider extends ServiceProvider
     protected function getEnvValue(string $name, bool $isList = false): mixed
     {
         $name = Str::upper($name);
+        $name = Str::replace('.', '_', $name);
         if (isset($this->envConfig[$name])) {
             return $this->envConfig[$name];
         }

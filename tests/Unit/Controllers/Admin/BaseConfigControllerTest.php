@@ -23,6 +23,9 @@ class BaseConfigControllerTest extends ControllerTestCase
                 'something' => [
                     'type' => 'text',
                 ],
+                'contains.sub_key' => [
+                    'type' => 'text',
+                ],
                 'some_config_from_env' => [
                     'type' => 'text',
                     'required' => true,
@@ -111,6 +114,7 @@ class BaseConfigControllerTest extends ControllerTestCase
         $this->assertArrayHasKey('something', $config);
         $this->assertArrayHasKey('some_config_from_env', $config);
         $this->assertArrayHasKey('drops', $config);
+        $this->assertArrayHasKey('contains.sub_key', $config);
         $this->assertArrayNotHasKey('hidden_stuff', $config);
 
         $this->assertEquals('config.something', $config['something']['name']);
@@ -123,6 +127,9 @@ class BaseConfigControllerTest extends ControllerTestCase
 
         $this->assertTrue($config['some_config_from_env']['in_env']);
         $this->assertFalse($config['some_config_from_env']['writable']);
+
+        $this->assertEquals('CONTAINS_SUB_KEY', $config['contains.sub_key']['env']);
+        $this->assertEquals('SOME_CONFIG_FROM_ENV', $config['some_config_from_env']['env']);
     }
 
     public function setUp(): void
