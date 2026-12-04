@@ -122,6 +122,11 @@ function admin_user()
             '0' => __('general.no'),
         ];
 
+        $html .= '  <tr><td>' . __('settings.email.confirmation') . '</td><td>' . "\n";
+        $html .= $user_source->settings->email_human
+            ? html_options('email_confirmed', $options, $user_source->state->email_confirmed)
+            : icon_bool($user_source->state->email_confirmed);
+
         // Arrived?
         $html .= '  <tr><td>' . __('user.arrived') . '</td><td>' . "\n";
         $html .= $admin_arrive
@@ -354,6 +359,7 @@ function admin_user()
                 if ($user_source->settings->email_human && !is_null($email)) {
                     $changed_email = $user_source->email !== $email;
                     $user_source->email = $email;
+                    $user_source->state->email_confirmed = false;
                 }
 
                 $changed_nick = false;
@@ -410,6 +416,13 @@ function admin_user()
                 if ($user_info_edit) {
                     $user_source->state->user_info = $request->postData('userInfo');
                 }
+                if (
+                    $user_source->settings->email_human
+                    && !$changed_email
+                    && $user_source->state->email_confirmed != (bool) $request->postData('email_confirmed')
+                ) {
+                    $user_source->state->email_confirmed = (bool) $request->postData('email_confirmed');
+                }
                 if ($admin_arrive) {
                     if ($user_source->state->arrived != $request->postData('arrive')) {
                         $user_source->state->arrival_date = $request->postData('arrive') ? new Carbon() : null;
@@ -438,11 +451,12 @@ function admin_user()
                     . ' (' . $user_source->id . ')'
                     . ($changed_email ? ', e-mail modified' : '')
                     . ($goodie_tshirt ? ', T-shirt size: ' . $user_source->personalData->shirt_size : '')
-                    . ', arrived: ' . $user_source->state->arrived
-                    . ', active: ' . $user_source->state->active
-                    . (config('enable_force_active') ? (', force-active: ' . $user_source->state->force_active) : '')
-                    . (config('enable_force_food') ? (', force-food: ' . $user_source->state->force_food) : '')
-                    . ($goodie_enabled ? ', goodie: ' . $user_source->state->got_goodie : '')
+                    . ', e-mail confirmed: ' . (int) $user_source->state->email_confirmed
+                    . ', arrived: ' . (int) $user_source->state->arrived
+                    . ', active: ' . (int) $user_source->state->active
+                    . (config('enable_force_active') ? (', force-active: ' . (int) $user_source->state->force_active) : '')
+                    . (config('enable_force_food') ? (', force-food: ' . (int) $user_source->state->force_food) : '')
+                    . ($goodie_enabled ? ', goodie: ' . (int) $user_source->state->got_goodie : '')
                     . ($user_info_edit ? ', user-info: ' . $user_source->state->user_info : '')
                 );
                 $html .= success(__('Changes were saved.') . "\n", true);

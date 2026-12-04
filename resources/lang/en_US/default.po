@@ -358,6 +358,9 @@ msgstr "Show my mobile number to other users."
 msgid "settings.profile.email-preferences"
 msgstr "Event e-mail preferences"
 
+msgid "settings.email.confirmation"
+msgstr "Confirm e-mail"
+
 msgid "general.email"
 msgstr "E-mail"
 
