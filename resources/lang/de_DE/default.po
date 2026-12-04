@@ -1547,6 +1547,12 @@ msgstr "Mache meine Handynummer für andere Benutzer sichtbar."
 msgid "settings.profile.email-preferences"
 msgstr "Event E-Mail Einstellungen"
 
+msgid "settings.profile.email.unconfirmed"
+msgstr "Bitte bestätige deine E-Mail Adresse!"
+
+msgid "settings.email.confirmation"
+msgstr "E-Mail bestätigen"
+
 msgid "general.email"
 msgstr "E-Mail"
 
