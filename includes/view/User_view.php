@@ -4,6 +4,7 @@ use Carbon\CarbonInterval;
 use Engelsystem\Config\GoodieType;
 use Engelsystem\Events\DataEvent;
 use Engelsystem\Helpers\Carbon;
+use Engelsystem\Helpers\Confirmation;
 use Engelsystem\Helpers\UserVouchers;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\Group;
@@ -1280,6 +1281,19 @@ function render_user_mobile_hint()
     }
 
     return null;
+}
+
+function render_user_email_hint(): ?string
+{
+    $user = auth()->user();
+    $confirmation = app(Confirmation::class);
+    if (!$confirmation->confirmationAvailable() || $user->state->email_confirmed) {
+        return null;
+    }
+
+    $text = __('settings.profile.email.unconfirmed');
+    $url = url('/settings/profile#email');
+    return sprintf('<a href="%s" class="text-danger">%s</a>', $url, $text);
 }
 
 function render_night_shift_hint(mixed $nightShiftsConfig): string
