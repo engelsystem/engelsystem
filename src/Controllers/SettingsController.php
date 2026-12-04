@@ -32,6 +32,7 @@ class SettingsController extends BaseController
     public function __construct(
         protected Authenticator $auth,
         protected Config $config,
+        protected Confirmation $confirmation,
         protected LoggerInterface $log,
         protected Redirector $redirect,
         protected Response $response
@@ -57,6 +58,7 @@ class SettingsController extends BaseController
                 'isTShirtSizeRequired' => in_array('tshirt_size', $requiredFields),
                 'isMobileRequired' => in_array('mobile', $requiredFields),
                 'isDectRequired' => in_array('dect', $requiredFields),
+                'isEmailConfirmationAvailable' => $this->confirmation->confirmationAvailable(),
             ]
         );
     }
@@ -129,8 +131,7 @@ class SettingsController extends BaseController
             $user->state->email_confirmed = false;
             $user->state->save();
 
-            $confirm = app(Confirmation::class);
-            if ($confirm->confirmationAvailable() && $confirm->sendEmailConfirmationLink($user)) {
+            if ($this->confirmation->confirmationAvailable() && $this->confirmation->sendEmailConfirmationLink($user)) {
                 $this->addNotification('auth.email-confirmation-request', NotificationType::WARNING);
             }
         }
@@ -353,6 +354,22 @@ class SettingsController extends BaseController
                 'providers'     => $providers,
             ],
         );
+    }
+
+    public function confirmEmail(): Response
+    {
+        $user = $this->auth->user();
+        if (!$this->confirmation->confirmationAvailable() || $user->state->email_confirmed) {
+            throw new HttpNotFound();
+        }
+
+        if ($this->confirmation->sendEmailConfirmationLink($user)) {
+            $this->addNotification('auth.email-confirmation-request');
+        } else {
+            $this->addNotification('auth.unable-to-confirm', NotificationType::ERROR);
+        }
+
+        return $this->redirect->back();
     }
 
     public function sessions(): Response

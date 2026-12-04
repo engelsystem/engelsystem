@@ -43,6 +43,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 #[CoversMethod(SettingsController::class, 'saveLanguage')]
 #[CoversMethod(SettingsController::class, '__construct')]
 #[CoversMethod(SettingsController::class, 'oauth')]
+#[CoversMethod(SettingsController::class, 'confirmEmail')]
 #[CoversMethod(SettingsController::class, 'sessions')]
 #[CoversMethod(SettingsController::class, 'sessionsDelete')]
 #[CoversMethod(SettingsController::class, 'certificate')]
@@ -555,6 +556,47 @@ class SettingsControllerTest extends ControllerTestCase
 
         $this->expectException(HttpNotFound::class);
         $this->controller->oauth();
+    }
+
+    public function testConfirmEmail(): void
+    {
+        $this->config->set([
+            'email_confirmation' => true,
+            'url' => 'http://localhost',
+            'app_key' => 'secure!',
+        ]);
+        $this->setExpects($this->confirm, 'confirmationAvailable', null, true, $this->exactly(2));
+        $this->confirm->expects($this->exactly(2))
+            ->method('sendEmailConfirmationLink')
+            ->willReturnOnConsecutiveCalls(true, false);
+
+        $this->controller->confirmEmail();
+        $this->assertHasNotification('auth.email-confirmation-request');
+
+        $this->controller->confirmEmail();
+        $this->assertHasNotification('auth.unable-to-confirm', NotificationType::ERROR);
+    }
+
+    public function testConfirmEmailAlreadyConfirmed(): void
+    {
+        $this->config->set([
+            'email_confirmation' => true,
+            'url' => 'http://localhost',
+            'app_key' => 'secure!',
+        ]);
+        $state = $this->auth->user()->state;
+        $state->email_confirmed = true;
+        $state->save();
+
+        $this->expectException(HttpNotFound::class);
+        $this->controller->confirmEmail();
+    }
+
+    public function testConfirmEmailNotAvailable(): void
+    {
+        $this->expectException(HttpNotFound::class);
+
+        $this->controller->confirmEmail();
     }
 
     public function testSessions(): void
