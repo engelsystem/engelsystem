@@ -52,4 +52,23 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
     {
         return !$this->authCode->whereKey($codeId)->where('revoked', false)->exists();
     }
+
+    public function persistIdTokenClaims(string $codeId, ?string $nonce, ?int $authTime): void
+    {
+        $this->authCode->whereKey($codeId)->update([
+            'nonce'     => $nonce,
+            'auth_time' => $authTime,
+        ]);
+    }
+
+    public function getIdTokenClaims(string $codeId): array
+    {
+        /** @var OAuth2AuthCode $authCode */
+        $authCode = $this->authCode->find($codeId);
+
+        return array_filter([
+            'nonce'     => $authCode->nonce,
+            'auth_time' => $authCode->auth_time,
+        ], fn(mixed $value) => !is_null($value));
+    }
 }

@@ -6,6 +6,7 @@ namespace Engelsystem\Test\Unit\OAuth2Server;
 
 use Engelsystem\Config\Config;
 use Engelsystem\Http\Exceptions\HttpNotFound;
+use Engelsystem\OAuth2Server\JsonWebKey;
 use Engelsystem\OAuth2Server\OAuth2ServerServiceProvider;
 use Engelsystem\Test\Unit\HasDatabase;
 use Engelsystem\Test\Unit\ServiceProviderTestCase;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'register')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'createAuthorizationServer')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'createResourceServer')]
+#[CoversMethod(OAuth2ServerServiceProvider::class, 'createJsonWebKey')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'cryptKey')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'getConfigOrNotFound')]
 class OAuth2ServerServiceProviderTest extends ServiceProviderTestCase
@@ -33,6 +35,10 @@ class OAuth2ServerServiceProviderTest extends ServiceProviderTestCase
         $this->assertInstanceOf(AuthorizationServer::class, $server);
         $this->assertSame($server, $this->app->get(AuthorizationServer::class));
         $this->assertInstanceOf(ResourceServer::class, $this->app->get(ResourceServer::class));
+
+        $jsonWebKey = $this->app->get(JsonWebKey::class);
+        $this->assertInstanceOf(JsonWebKey::class, $jsonWebKey);
+        $this->assertSame($jsonWebKey, $this->app->get(JsonWebKey::class));
     }
 
     public function testRegisterRelativeKeyPath(): void

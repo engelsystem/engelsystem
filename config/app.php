@@ -839,6 +839,7 @@ return [
                     'hidden' => true,
                 ],
                 // OAuth2 server to log in to other applications with the Engelsystem account
+                // OpenID Connect (the openid scope and /.well-known/openid-configuration) requires the url to be set
                 'oauth2_server.enabled' => [
                     'type' => 'boolean',
                     'default' => false,

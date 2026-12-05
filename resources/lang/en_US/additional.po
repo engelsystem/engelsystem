@@ -962,6 +962,9 @@ msgstr "Plugin enabled successfully"
 msgid "plugin.disable.success"
 msgstr "Plugin disabled successfully"
 
+msgid "oauth2.scope.openid"
+msgstr "Your user ID and when you logged in"
+
 msgid "oauth2.scope.profile"
 msgstr "Your nick and display name"
 

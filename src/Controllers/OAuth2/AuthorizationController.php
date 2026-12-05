@@ -44,12 +44,18 @@ class AuthorizationController extends BaseController
     public function authorize(Request $request): Response
     {
         $user = $this->auth->user();
-        if (!$user) {
-            // Used by AuthController::loginUser to continue here after logging in
-            $this->session->set('oauth2_target_url', $request->getRequestTarget());
-            $this->session->set('oauth2_target_expires_at', Carbon::now()->addMinutes(10));
+        $prompt = explode(' ', $request->query->getString('prompt'));
+        $maxAge = $request->query->get('max_age');
+        $loginRequired = !$user
+            || in_array('login', $prompt, true)
+            || (!is_null($maxAge) && time() - $this->authTime() > (int) $maxAge);
 
-            return $this->redirect->to('/login');
+        if (in_array('none', $prompt, true)) {
+            return $this->promptNone($request, $loginRequired ? null : $user);
+        }
+
+        if ($loginRequired) {
+            return $this->login($request, (bool) $user);
         }
 
         try {
@@ -115,9 +121,61 @@ class AuthorizationController extends BaseController
         }
     }
 
+    protected function login(Request $request, bool $loggedIn): Response
+    {
+        // Logging in again starts a new session anyway
+        if ($loggedIn) {
+            $this->session->invalidate();
+        }
+
+        // The new login satisfies them, keeping them would require another one after it
+        $query = $request->getQueryParams();
+        unset($query['prompt'], $query['max_age']);
+
+        // Used by AuthController::loginUser to continue here after logging in
+        $targetUrl = strtok($request->getRequestTarget(), '?') . '?' . http_build_query($query);
+        $this->session->set('oauth2_target_url', $targetUrl);
+        $this->session->set('oauth2_target_expires_at', Carbon::now()->addMinutes(10));
+
+        return $this->redirect->to('/login');
+    }
+
+    /**
+     * Consent is asked for on every authorization, so it is always required if the user is logged in
+     */
+    protected function promptNone(Request $request, ?User $user): Response
+    {
+        try {
+            $authRequest = $user
+                ? $this->validateRequest($request, $user)
+                : $this->server->validateAuthorizationRequest($request);
+        } catch (OAuthServerException $e) {
+            return $this->errorResponse($e);
+        }
+
+        return $this->errorResponse(new OAuthServerException(
+            $user ? 'The user has to approve the request' : 'The user has to log in',
+            0,
+            $user ? 'consent_required' : 'login_required',
+            400,
+            null,
+            $this->redirectUriWithState($authRequest)
+        ));
+    }
+
+    /**
+     * AuthController::loginUser() starts a new session, so it was created when the user logged in
+     */
+    protected function authTime(): int
+    {
+        return $this->session->getMetadataBag()->getCreated();
+    }
+
     protected function validateRequest(Request $request, User $user): AuthorizationRequest
     {
-        $authRequest = $this->server->validateAuthorizationRequest($request);
+        $authRequest = $this->server->validateAuthorizationRequest(
+            $request->withAttribute('auth_time', $this->authTime())
+        );
 
         if ($authRequest->getCodeChallengeMethod() === 'plain') {
             throw OAuthServerException::invalidRequest('code_challenge_method', 'Use S256');
