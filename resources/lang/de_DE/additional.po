@@ -844,6 +844,9 @@ msgstr "Plugin erfolgreich aktiviert"
 msgid "plugin.disable.success"
 msgstr "Plugin erfolgreich deaktiviert"
 
+msgid "oauth2.scope.openid"
+msgstr "Deine Benutzer-ID und wann du dich angemeldet hast"
+
 msgid "oauth2.scope.profile"
 msgstr "Deinen Nick und Anzeigenamen"
 

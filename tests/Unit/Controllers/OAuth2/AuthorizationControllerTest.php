@@ -25,10 +25,16 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 #[CoversMethod(AuthorizationController::class, '__construct')]
 #[CoversMethod(AuthorizationController::class, 'authorize')]
 #[CoversMethod(AuthorizationController::class, 'processAuthorization')]
+#[CoversMethod(AuthorizationController::class, 'login')]
+#[CoversMethod(AuthorizationController::class, 'promptNone')]
+#[CoversMethod(AuthorizationController::class, 'authTime')]
 #[CoversMethod(AuthorizationController::class, 'validateRequest')]
 #[CoversMethod(AuthorizationController::class, 'redirectUriWithState')]
 #[CoversMethod(AuthorizationController::class, 'errorResponse')]
@@ -59,8 +65,7 @@ class AuthorizationControllerTest extends ControllerTestCase
 
         $this->assertEquals('http://localhost/login', $response->getHeaderLine('location'));
         $stored = $this->session->get('oauth2_authorize');
-        $this->assertEquals($request->getRequestTarget(), $stored['url']);
-        $this->assertStringStartsWith('/oauth2/authorize?', $stored['url']);
+        $this->assertEquals('/oauth2/authorize?' . http_build_query($this->query), $stored['url']);
         $this->assertTrue($stored['expires_at']->between(Carbon::now()->addMinutes(9), Carbon::now()->addMinutes(11)));
     }
 
@@ -87,6 +92,101 @@ class AuthorizationControllerTest extends ControllerTestCase
         $response = $this->createController()->authorize($this->request->withQueryParams($this->query));
 
         $this->assertEquals('consent', $response->getContent());
+    }
+
+    public function testAuthorizeMaxAge(): void
+    {
+        $this->startSession(time() - 60);
+        $this->query['max_age'] = '3600';
+        $this->renderer->expects($this->once())
+            ->method('render')
+            ->willReturn('consent');
+
+        $response = $this->createController()->authorize($this->request->withQueryParams($this->query));
+
+        $this->assertEquals('consent', $response->getContent());
+    }
+
+    public function testAuthorizeMaxAgeExceeded(): void
+    {
+        $this->startSession(time() - 60);
+        $this->session->set('user_id', $this->user->id);
+        $this->query['max_age'] = '30';
+        $request = Request::create('http://localhost/oauth2/authorize?' . http_build_query($this->query));
+
+        $response = $this->createController()->authorize($request);
+
+        $this->assertEquals('http://localhost/login', $response->getHeaderLine('location'));
+        $this->assertFalse($this->session->has('user_id'));
+        unset($this->query['max_age']);
+        $this->assertEquals(
+            '/oauth2/authorize?' . http_build_query($this->query),
+            $this->session->get('oauth2_authorize')['url']
+        );
+    }
+
+    public function testAuthorizePromptLogin(): void
+    {
+        $this->session->set('user_id', $this->user->id);
+        $this->query['prompt'] = 'login consent';
+        $request = Request::create('http://localhost/oauth2/authorize?' . http_build_query($this->query));
+
+        $response = $this->createController()->authorize($request);
+
+        $this->assertEquals('http://localhost/login', $response->getHeaderLine('location'));
+        $this->assertFalse($this->session->has('user_id'));
+        $this->assertStringNotContainsString('prompt', $this->session->get('oauth2_authorize')['url']);
+    }
+
+    public function testAuthorizePromptNoneNotLoggedIn(): void
+    {
+        $this->loggedInUser = null;
+        $this->query['prompt'] = 'none';
+
+        $response = $this->createController()->authorize($this->request->withQueryParams($this->query));
+
+        $this->assertEquals(302, $response->getStatusCode());
+        $this->assertStringStartsWith(
+            'https://example.com/callback?state=some-state&error=login_required',
+            $response->getHeaderLine('location')
+        );
+        $this->assertNull($this->session->get('oauth2_authorize'));
+    }
+
+    public function testAuthorizePromptNoneMaxAgeExceeded(): void
+    {
+        $this->startSession(time() - 60);
+        $this->query['prompt'] = 'none';
+        $this->query['max_age'] = '0';
+
+        $response = $this->createController()->authorize($this->request->withQueryParams($this->query));
+
+        $this->assertStringContainsString('error=login_required', $response->getHeaderLine('location'));
+    }
+
+    public function testAuthorizePromptNoneLoggedIn(): void
+    {
+        $this->query['prompt'] = 'none';
+
+        $response = $this->createController()->authorize($this->request->withQueryParams($this->query));
+
+        $this->assertStringStartsWith(
+            'https://example.com/callback?state=some-state&error=consent_required',
+            $response->getHeaderLine('location')
+        );
+        $this->assertEmpty($this->session->get('oauth2_authorize_requests'));
+    }
+
+    public function testAuthorizePromptNoneInvalidClient(): void
+    {
+        $this->loggedInUser = null;
+        $this->query['prompt'] = 'none';
+        $this->query['client_id'] = 'unknown';
+
+        $this->expectException(HttpException::class);
+        $this->expectExceptionMessage('oauth2.authorize.invalid');
+
+        $this->createController()->authorize($this->request->withQueryParams($this->query));
     }
 
     public function testAuthorizeInvalidClient(): void
@@ -180,6 +280,20 @@ class AuthorizationControllerTest extends ControllerTestCase
         $this->assertTrue($this->log->hasInfoThatContains('OAuth2 authorization {decision}'));
     }
 
+    public function testProcessAuthorizationIdTokenClaims(): void
+    {
+        $this->query['nonce'] = 'some-nonce';
+        $this->session->set('oauth2_authorize_requests', ['this-tab' => $this->query]);
+        $request = $this->request->withParsedBody(['request_id' => 'this-tab', 'approve' => '1']);
+
+        $this->createController()->processAuthorization($request);
+
+        /** @var OAuth2AuthCode $authCode */
+        $authCode = OAuth2AuthCode::whereUserId($this->user->id)->first();
+        $this->assertEquals('some-nonce', $authCode->nonce);
+        $this->assertEquals($this->session->getMetadataBag()->getCreated(), $authCode->auth_time);
+    }
+
     public function testProcessAuthorizationDeny(): void
     {
         $this->session->set('oauth2_authorize_requests', ['this-tab' => $this->query]);
@@ -205,6 +319,17 @@ class AuthorizationControllerTest extends ControllerTestCase
 
         $this->assertStringContainsString('error=access_denied', $response->getHeaderLine('location'));
         $this->assertEquals(0, OAuth2AuthCode::count());
+    }
+
+    protected function startSession(int $createdAt): void
+    {
+        $storage = new MockArraySessionStorage();
+        $storage->setSessionData(['_sf2_meta' => ['c' => $createdAt, 'u' => $createdAt, 'l' => 0]]);
+        $this->session = new Session($storage);
+        $this->session->start();
+        $this->app->instance('session', $this->session);
+        $this->app->instance(Session::class, $this->session);
+        $this->app->instance(SessionInterface::class, $this->session);
     }
 
     protected function createController(): AuthorizationController

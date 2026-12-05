@@ -10,6 +10,13 @@ use Engelsystem\Models\OAuth2Client;
 use Engelsystem\Models\User\User;
 use Engelsystem\OAuth2Server\Entity\UserEntity;
 use Engelsystem\OAuth2Server\OAuth2ServerServiceProvider;
+use Lcobucci\JWT\Encoding\JoseEncoder;
+use Lcobucci\JWT\Signer\Key\InMemory;
+use Lcobucci\JWT\Signer\Rsa\Sha256;
+use Lcobucci\JWT\Token\Parser;
+use Lcobucci\JWT\UnencryptedToken;
+use Lcobucci\JWT\Validation\Constraint\SignedWith;
+use Lcobucci\JWT\Validation\Validator;
 use League\OAuth2\Server\AuthorizationServer;
 use Nyholm\Psr7\Response as PsrResponse;
 
@@ -27,6 +34,7 @@ trait UsesOAuth2Server
             'access_token_ttl'  => 60 * 60,
             'refresh_token_ttl' => 24 * 60 * 60,
         ]);
+        $this->app->instance(Config::class, $config);
 
         (new OAuth2ServerServiceProvider($this->app))->register();
     }
@@ -53,33 +61,94 @@ trait UsesOAuth2Server
      * Runs the authorization code flow and returns the token response
      *
      * @param string[] $scopes
+     * @param array<string, mixed> $parameters Additional authorization request parameters
+     * @param array<string, mixed> $attributes Authorization request attributes
      */
-    protected function issueTokens(OAuth2Client $client, User $user, array $scopes = ['profile']): array
-    {
+    protected function issueTokens(
+        OAuth2Client $client,
+        User $user,
+        array $scopes = ['profile'],
+        array $parameters = [],
+        array $attributes = []
+    ): array {
+        $code = $this->issueAuthCode($client, $user, $scopes, $parameters, $attributes);
+
+        return $this->exchangeAuthCode($client, $code);
+    }
+
+    /**
+     * @param string[] $scopes
+     * @param array<string, mixed> $parameters Additional authorization request parameters
+     * @param array<string, mixed> $attributes Authorization request attributes
+     */
+    protected function issueAuthCode(
+        OAuth2Client $client,
+        User $user,
+        array $scopes,
+        array $parameters = [],
+        array $attributes = []
+    ): string {
         /** @var AuthorizationServer $server */
         $server = $this->app->get(AuthorizationServer::class);
-        $redirectUri = $client->redirect_uris[0];
 
         $authRequest = $server->validateAuthorizationRequest(new Request([
             'response_type' => 'code',
             'client_id'     => $client->identifier,
-            'redirect_uri'  => $redirectUri,
+            'redirect_uri'  => $client->redirect_uris[0],
             'scope'         => implode(' ', $scopes),
-        ]));
+        ] + $parameters, [], $attributes));
         $authRequest->setUser(new UserEntity($user));
         $authRequest->setAuthorizationApproved(true);
 
         $location = $server->completeAuthorizationRequest($authRequest, new PsrResponse())->getHeaderLine('Location');
         parse_str(parse_url($location, PHP_URL_QUERY), $query);
 
-        $response = $server->respondToAccessTokenRequest((new Request())->withParsedBody([
+        return $query['code'];
+    }
+
+    protected function exchangeAuthCode(OAuth2Client $client, string $code): array
+    {
+        return $this->requestTokens([
             'grant_type'    => 'authorization_code',
-            'code'          => $query['code'],
-            'redirect_uri'  => $redirectUri,
+            'code'          => $code,
+            'redirect_uri'  => $client->redirect_uris[0],
             'client_id'     => $client->identifier,
             'client_secret' => 'secret',
-        ]), new PsrResponse());
+        ]);
+    }
+
+    protected function refreshTokens(OAuth2Client $client, string $refreshToken): array
+    {
+        return $this->requestTokens([
+            'grant_type'    => 'refresh_token',
+            'refresh_token' => $refreshToken,
+            'client_id'     => $client->identifier,
+            'client_secret' => 'secret',
+        ]);
+    }
+
+    protected function requestTokens(array $body): array
+    {
+        /** @var AuthorizationServer $server */
+        $server = $this->app->get(AuthorizationServer::class);
+        $response = $server->respondToAccessTokenRequest((new Request())->withParsedBody($body), new PsrResponse());
 
         return json_decode((string) $response->getBody(), true);
+    }
+
+    /**
+     * Parses the ID token and asserts that it is signed with the public key
+     */
+    protected function parseIdToken(string $idToken): UnencryptedToken
+    {
+        /** @var UnencryptedToken $token */
+        $token = (new Parser(new JoseEncoder()))->parse($idToken);
+
+        $this->assertTrue((new Validator())->validate(
+            $token,
+            new SignedWith(new Sha256(), InMemory::file($this->oauth2KeyPath('public.key')))
+        ));
+
+        return $token;
     }
 }

@@ -9,14 +9,15 @@ use Engelsystem\Config\Config;
 use Engelsystem\Container\ServiceProvider;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\OAuth2Server\Grant\AuthCodeGrant;
+use Engelsystem\OAuth2Server\Grant\RefreshTokenGrant;
 use Engelsystem\OAuth2Server\Repository\AccessTokenRepository;
 use Engelsystem\OAuth2Server\Repository\AuthCodeRepository;
 use Engelsystem\OAuth2Server\Repository\ClientRepository;
 use Engelsystem\OAuth2Server\Repository\RefreshTokenRepository;
 use Engelsystem\OAuth2Server\Repository\ScopeRepository;
+use Engelsystem\OAuth2Server\ResponseType\IdTokenResponse;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\Grant\RefreshTokenGrant;
 use League\OAuth2\Server\ResourceServer;
 
 class OAuth2ServerServiceProvider extends ServiceProvider
@@ -26,6 +27,7 @@ class OAuth2ServerServiceProvider extends ServiceProvider
         // Resolved lazily as config from the database is only available after booting
         $this->app->singleton(AuthorizationServer::class, fn() => $this->createAuthorizationServer());
         $this->app->singleton(ResourceServer::class, fn() => $this->createResourceServer());
+        $this->app->singleton(JsonWebKey::class, fn() => $this->createJsonWebKey());
     }
 
     protected function createAuthorizationServer(): AuthorizationServer
@@ -37,7 +39,11 @@ class OAuth2ServerServiceProvider extends ServiceProvider
             $this->app->make(AccessTokenRepository::class),
             $this->app->make(ScopeRepository::class),
             $this->cryptKey($config['private_key']),
-            $config['encryption_key']
+            $config['encryption_key'],
+            new IdTokenResponse(
+                rtrim((string) $this->app->get('config')->get('url'), '/'),
+                $this->app->get(JsonWebKey::class)->getKeyId()
+            )
         );
 
         $refreshTokenRepository = $this->app->make(RefreshTokenRepository::class);
@@ -67,6 +73,11 @@ class OAuth2ServerServiceProvider extends ServiceProvider
             $this->app->make(AccessTokenRepository::class),
             $this->cryptKey($config['public_key'])
         );
+    }
+
+    protected function createJsonWebKey(): JsonWebKey
+    {
+        return new JsonWebKey($this->cryptKey($this->getConfig()['public_key']));
     }
 
     protected function cryptKey(string $path): CryptKey

@@ -85,7 +85,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
             'name'          => 'Wiki',
             'redirect_uris' => " https://wiki.example.com/callback\n\nhttps://wiki.example.com/other \n",
             'grants'        => ['authorization_code', 'password'],
-            'scopes'        => ['email', 'openid'],
+            'scopes'        => ['email', 'openid', 'offline_access'],
             'angel_types'   => [$this->angelType->id, 1337],
             'confidential'  => '1',
             'active'        => '1',
@@ -109,7 +109,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
             $client->redirect_uris
         );
         $this->assertEquals(['authorization_code'], $client->grants);
-        $this->assertEquals(['email'], $client->scopes);
+        $this->assertEquals(['openid', 'email'], $client->scopes);
         $this->assertEquals([$this->angelType->id], $client->angelTypes->pluck('id')->all());
         $this->assertTrue($client->confidential);
         $this->assertTrue($client->active);
