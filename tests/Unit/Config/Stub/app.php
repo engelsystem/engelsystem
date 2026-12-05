@@ -36,6 +36,9 @@ return [
                     'type' => 'select_multi',
                     'data' => ['test'],
                 ],
+                'sub.key' => [
+                    'type' => 'string',
+                ],
             ],
         ],
         'system' => [
