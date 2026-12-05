@@ -61,7 +61,7 @@ class CreateOauth2ServerTables extends Migration
             $table->text('scopes');
             $table->boolean('revoked')->default(false);
             $table->dateTime('expires_at');
-            $table->text('redirect_uri');
+            $table->text('redirect_uri')->nullable();
             $table->timestamps();
         });
     }

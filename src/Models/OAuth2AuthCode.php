@@ -16,7 +16,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property string[]    $scopes
  * @property bool        $revoked
  * @property Carbon      $expires_at
- * @property string      $redirect_uri
+ * @property string|null $redirect_uri
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

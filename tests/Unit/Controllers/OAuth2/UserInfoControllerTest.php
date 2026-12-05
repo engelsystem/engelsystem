@@ -53,6 +53,21 @@ class UserInfoControllerTest extends ControllerTestCase
         ], $this->userinfo($token));
     }
 
+    public function testUserinfoOmitsEmptyClaims(): void
+    {
+        $this->config->set('display_full_name', true);
+        $this->config->set('enable_pronoun', true);
+        $this->user->personalData->update(['first_name' => '', 'last_name' => 'Doe', 'pronoun' => null]);
+        $token = $this->issueTokens($this->client, $this->user)['access_token'];
+
+        $this->assertEquals([
+            'sub'                => (string) $this->user->id,
+            'name'               => 'Doe',
+            'preferred_username' => $this->user->name,
+            'family_name'        => 'Doe',
+        ], $this->userinfo($token));
+    }
+
     public function testUserinfoEmail(): void
     {
         $token = $this->issueTokens($this->client, $this->user, ['email'])['access_token'];

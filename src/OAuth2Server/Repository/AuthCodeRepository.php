@@ -40,9 +40,12 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
         ]);
     }
 
-    public function revokeAuthCode(mixed $codeId): void
+    /**
+     * @return bool False if the code was revoked already
+     */
+    public function revokeAuthCode(mixed $codeId): bool
     {
-        $this->authCode->whereKey($codeId)->update(['revoked' => true]);
+        return (bool) $this->authCode->whereKey($codeId)->where('revoked', false)->update(['revoked' => true]);
     }
 
     public function isAuthCodeRevoked(mixed $codeId): bool

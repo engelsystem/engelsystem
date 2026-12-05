@@ -55,7 +55,23 @@ class AuthCodeRepositoryTest extends TestCase
         $this->assertFalse($repository->isAuthCodeRevoked('some-code'));
         $this->assertTrue($repository->isAuthCodeRevoked('unknown'));
 
-        $repository->revokeAuthCode('some-code');
+        $this->assertTrue($repository->revokeAuthCode('some-code'));
         $this->assertTrue($repository->isAuthCodeRevoked('some-code'));
+        $this->assertFalse($repository->revokeAuthCode('some-code'));
+    }
+
+    public function testPersistWithoutRedirectUri(): void
+    {
+        $this->initDatabase();
+        $repository = new AuthCodeRepository(new OAuth2AuthCode());
+        $code = $repository->getNewAuthCode();
+        $code->setIdentifier('some-code');
+        $code->setClient(new ClientEntity(OAuth2Client::factory()->create()));
+        $code->setUserIdentifier(User::factory()->create()->id);
+        $code->setExpiryDateTime(CarbonImmutable::now()->addMinutes(10));
+
+        $repository->persistNewAuthCode($code);
+
+        $this->assertNull(OAuth2AuthCode::find('some-code')->redirect_uri);
     }
 }
