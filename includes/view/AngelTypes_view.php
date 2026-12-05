@@ -1,6 +1,7 @@
 <?php
 
 use Engelsystem\Config\GoodieType;
+use Engelsystem\Events\DataEvent;
 use Engelsystem\Helpers\Markdown;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\User\License;
@@ -91,7 +92,11 @@ function AngelType_view_buttons(
         if (
             config('ifsg_enabled') && $angeltype->requires_ifsg_certificate && !(
                 $user->license->ifsg_certificate_light || $user->license->ifsg_certificate
-            )
+            ) && event(new DataEvent('angeltype_ifsg_certificate_required_hint', [
+                'user' => $user,
+                'angeltype' => $angeltype,
+                'showRequiredInfo' => true,
+            ]))->showRequiredInfo
         ) {
             error(__('angeltype.ifsg.required.info'));
         }
