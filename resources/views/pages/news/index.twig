@@ -51,9 +51,9 @@
     </div>
 {% endblock %}
 
-{% macro news(news, show_comments_link, is_overview) %}
+{% macro news(news, show_comments_link=false, is_overview=false) %}
     <div class="card {% if news.is_highlighted %}bg-warning{% elseif news.is_meeting %}bg-info{% else %}{{ m.type_bg_class() }}{% endif %} mb-4">
-        {% if is_overview|default(false) %}
+        {% if is_overview %}
         <div class="card-header {% if news.is_meeting and theme.type == 'dark' %}text-white{% endif %}">
                 <a href="{{ url('/news/' ~ news.id) }}" class="text-inherit">
                     {% if news.is_pinned %}{{ m.icon('pin-angle') }}{% endif %}
@@ -87,7 +87,7 @@
                     {{ m.user(news.user) }}
                 </div>
 
-                {% if show_comments_link|default(false) %}
+                {% if show_comments_link %}
                     <div>
                         <a href="{{ url('/news/' ~ news.id) }}" class="me-1">
                             {{ m.icon('chat-left-text') }} {{ __('news.comments') }}

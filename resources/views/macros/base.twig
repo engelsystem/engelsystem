@@ -2,7 +2,7 @@
     <span class="icon-icon_angel"></span>
 {%- endmacro %}
 
-{% macro icon(icon, color, title) -%}
+{% macro icon(icon, color=null, title="") -%}
     <span class="bi bi-{{ icon }} {% if color %} text-{{ color }} {% endif %}" {% if title %} title="{{ title }}" {% endif %}></span>
 {%- endmacro %}
 
@@ -14,9 +14,9 @@
     {% endif %}
 {% endmacro %}
 
-{% macro alert(message, type, raw) %}
-    <div class="alert alert-{{ type|default('info') }}" role="alert">
-        {%- if raw|default(false) -%}
+{% macro alert(message, type='info', raw=false) %}
+    <div class="alert alert-{{ type }}" role="alert">
+        {%- if raw -%}
             {{ message|raw }}
         {%- else -%}
             {{ message }}
@@ -24,7 +24,7 @@
     </div>
 {% endmacro %}
 
-{% macro user(user, opt) %}
+{% macro user(user, opt={}) %}
     <a href="{{ opt.url|default(url('/users', {'action': 'view', 'user_id': user.id})) }}"
             {%- if not user.state.arrived %} class="text-muted"{% endif -%}
     >
@@ -36,7 +36,7 @@
     </a>
 {% endmacro %}
 
-{% macro user_info(user, opt) %}
+{% macro user_info(user, opt={}) %}
     {% if user.state.user_info and can('admin_arrive') %}
         <span
         {% if can('user.info.hint') or can('user.info.view') %}
@@ -51,12 +51,12 @@
     {% endif %}
 {% endmacro %}
 
-{% macro button(label, url, opt) %}
+{% macro button(label, url, opt={}) %}
     <a href="{{ url }}" class="btn btn-{{ opt.type|default('secondary') }}
         {%- if opt.size is defined %} btn-{{ opt.size }}{% endif %}
         {%- if opt.class is defined %} {{ opt.class }}{% endif %}"
         {%- if opt.title is defined %} title="{{ opt.title }}"{% endif -%}
-        {% for name,value in opt.data|default({}) -%} data-{{ name }}="{{ value }}"{% endfor -%}
+        {% for name,value in opt.data|default({}) -%} data-{{ name }}="{{ value|escape('html_attr') }}"{% endfor -%}
     >
         {%- if opt.icon_left is defined %}{{ _self.icon(opt.icon_left) }}{% endif %}
         {{ label }}
@@ -64,26 +64,26 @@
     </a>
 {% endmacro %}
 
-{% macro view(url, opt) %}
+{% macro view(url, opt={}) %}
     {{ _self.button(_self.icon('eye'), url, {'type': 'info','size': 'sm', 'title': __('form.view')}|merge(opt|default({}))) }}
 {% endmacro %}
 
-{% macro edit(url, opt) %}
+{% macro edit(url, opt={}) %}
     {{ _self.button(_self.icon('pencil'), url, {'size': 'sm', 'title': __('form.edit')}|merge(opt|default({}))) }}
 {% endmacro %}
 
-{% macro back(url, opt) %}
+{% macro back(url, opt={}) %}
     {{ _self.button(_self.icon('chevron-left'), url, {'size': 'sm', 'title': __('general.back'), 'data': {'back': 'true'}}|merge(opt|default({}))) }}
 {% endmacro %}
 
-{% macro add(url, opt) %}
+{% macro add(url, opt={}) %}
     {{ _self.button(_self.icon('plus-lg'), url, {'size': 'sm', 'title': __('general.add')}|merge(opt|default({}))) }}
 {% endmacro %}
 
-{% macro info(text, raw) %}
+{% macro info(text, raw=false) %}
     <span class="help-block">
         {{ _self.icon('info-circle') }}
-        {%- if raw|default(false) -%}
+        {%- if raw -%}
             {{ text|raw }}
         {%- else -%}
             {{ text }}
