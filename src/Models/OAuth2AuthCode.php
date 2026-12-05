@@ -17,6 +17,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property bool        $revoked
  * @property Carbon      $expires_at
  * @property string|null $redirect_uri
+ * @property string|null $nonce
+ * @property int|null    $auth_time
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -54,6 +56,8 @@ class OAuth2AuthCode extends BaseModel
         'revoked',
         'expires_at',
         'redirect_uri',
+        'nonce',
+        'auth_time',
     ];
 
     /** @var array<string, string> */
@@ -63,6 +67,7 @@ class OAuth2AuthCode extends BaseModel
         'scopes'           => 'array',
         'revoked'          => 'boolean',
         'expires_at'       => 'datetime',
+        'auth_time'        => 'integer',
     ];
 
     public function client(): BelongsTo

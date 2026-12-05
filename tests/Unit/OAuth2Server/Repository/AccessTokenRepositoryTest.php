@@ -22,6 +22,8 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(AccessTokenRepository::class, 'persistNewAccessToken')]
 #[CoversMethod(AccessTokenRepository::class, 'revokeAccessToken')]
 #[CoversMethod(AccessTokenRepository::class, 'isAccessTokenRevoked')]
+#[CoversMethod(AccessTokenRepository::class, 'persistAuthTime')]
+#[CoversMethod(AccessTokenRepository::class, 'getAuthTime')]
 class AccessTokenRepositoryTest extends TestCase
 {
     use HasDatabase;
@@ -67,6 +69,17 @@ class AccessTokenRepositoryTest extends TestCase
         $this->assertTrue($this->repository->isAccessTokenRevoked($tokenId));
         $this->assertTrue($refreshToken->fresh()->revoked);
         $this->assertTrue($this->repository->isAccessTokenRevoked('unknown'));
+    }
+
+    public function testAuthTime(): void
+    {
+        /** @var OAuth2AccessToken $token */
+        $token = OAuth2AccessToken::factory()->create();
+        $this->assertNull($this->repository->getAuthTime($token->id));
+
+        $this->repository->persistAuthTime($token->id, 1337);
+
+        $this->assertSame(1337, $this->repository->getAuthTime($token->id));
     }
 
     public function testIsAccessTokenRevokedWhenClientIsInactive(): void

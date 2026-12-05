@@ -16,6 +16,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property string      $id
  * @property int         $oauth2_client_id
  * @property string[]    $scopes
+ * @property int|null    $auth_time
  * @property bool        $revoked
  * @property Carbon      $expires_at
  * @property Carbon|null $created_at
@@ -53,6 +54,7 @@ class OAuth2AccessToken extends BaseModel
         'oauth2_client_id',
         'user_id',
         'scopes',
+        'auth_time',
         'revoked',
         'expires_at',
     ];
@@ -62,6 +64,7 @@ class OAuth2AccessToken extends BaseModel
         'oauth2_client_id' => 'integer',
         'user_id'          => 'integer',
         'scopes'           => 'array',
+        'auth_time'        => 'integer',
         'revoked'          => 'boolean',
         'expires_at'       => 'datetime',
     ];

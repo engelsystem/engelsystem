@@ -68,4 +68,17 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
 
         return !$token || $token->revoked || !$token->client->allowsUser($token->user);
     }
+
+    /**
+     * The authentication time is kept for ID tokens of refreshed access tokens
+     */
+    public function persistAuthTime(string $tokenId, ?int $authTime): void
+    {
+        $this->accessToken->whereKey($tokenId)->update(['auth_time' => $authTime]);
+    }
+
+    public function getAuthTime(string $tokenId): ?int
+    {
+        return $this->accessToken->find($tokenId)->auth_time;
+    }
 }

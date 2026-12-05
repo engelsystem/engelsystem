@@ -36,8 +36,11 @@ $route->addGroup(
         $route->post('/authorize', 'OAuth2\\AuthorizationController@processAuthorization');
         $route->post('/token', 'OAuth2\\TokenController@token');
         $route->get('/userinfo', 'OAuth2\\UserInfoController@userinfo');
+        $route->post('/userinfo', 'OAuth2\\UserInfoController@userinfo');
+        $route->get('/jwks', 'OAuth2\\DiscoveryController@jwks');
     }
 );
+$route->get('/.well-known/openid-configuration', 'OAuth2\\DiscoveryController@openidConfiguration');
 
 // User settings
 $route->addGroup(

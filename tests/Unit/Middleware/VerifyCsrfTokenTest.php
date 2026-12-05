@@ -131,20 +131,21 @@ class VerifyCsrfTokenTest extends TestCase
 
         $middleware = new VerifyCsrfToken($session);
 
-        $handler->expects($this->exactly(3))
+        $handler->expects($this->exactly(4))
             ->method('handle')
             ->willReturn($response);
 
-        $request->expects($this->exactly(4))
+        $request->expects($this->exactly(5))
             ->method('getMethod')
             ->willReturn('POST');
 
-        $request->expects($this->exactly(4))
+        $request->expects($this->exactly(5))
             ->method('getRequestTarget')
             ->willReturnOnConsecutiveCalls(
                 '/oauth2/token',
                 '/oauth2/token/',
                 '/oauth2/token?foo=bar',
+                '/oauth2/userinfo',
                 '/other/path'
             );
 
@@ -153,6 +154,8 @@ class VerifyCsrfTokenTest extends TestCase
         // Exempt path with trailing slash
         $middleware->process($request, $handler);
         // Exempt path with query string
+        $middleware->process($request, $handler);
+        // Other exempt path
         $middleware->process($request, $handler);
         // Not exempt, no token
         $this->expectException(HttpAuthExpired::class);

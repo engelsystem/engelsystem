@@ -21,6 +21,8 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(AuthCodeRepository::class, 'persistNewAuthCode')]
 #[CoversMethod(AuthCodeRepository::class, 'revokeAuthCode')]
 #[CoversMethod(AuthCodeRepository::class, 'isAuthCodeRevoked')]
+#[CoversMethod(AuthCodeRepository::class, 'persistIdTokenClaims')]
+#[CoversMethod(AuthCodeRepository::class, 'getIdTokenClaims')]
 class AuthCodeRepositoryTest extends TestCase
 {
     use HasDatabase;
@@ -73,5 +75,24 @@ class AuthCodeRepositoryTest extends TestCase
         $repository->persistNewAuthCode($code);
 
         $this->assertNull(OAuth2AuthCode::find('some-code')->redirect_uri);
+    }
+
+    public function testIdTokenClaims(): void
+    {
+        $this->initDatabase();
+        $repository = new AuthCodeRepository(new OAuth2AuthCode());
+        OAuth2AuthCode::factory()->create(['id' => 'some-code']);
+        $authTime = CarbonImmutable::now()->subHour()->startOfSecond()->getTimestamp();
+
+        $this->assertEquals([], $repository->getIdTokenClaims('some-code'));
+
+        $repository->persistIdTokenClaims('some-code', 'some-nonce', $authTime);
+        $this->assertEquals(
+            ['nonce' => 'some-nonce', 'auth_time' => $authTime],
+            $repository->getIdTokenClaims('some-code')
+        );
+
+        $repository->persistIdTokenClaims('some-code', null, null);
+        $this->assertEquals([], $repository->getIdTokenClaims('some-code'));
     }
 }

@@ -16,6 +16,7 @@ class VerifyCsrfToken implements MiddlewareInterface
     /** @var string[] Paths requested by other applications which do not know the token */
     protected array $except = [
         '/oauth2/token',
+        '/oauth2/userinfo',
     ];
 
     public function __construct(protected SessionInterface $session)
