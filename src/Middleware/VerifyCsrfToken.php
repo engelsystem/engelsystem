@@ -13,6 +13,12 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class VerifyCsrfToken implements MiddlewareInterface
 {
+    /** @var string[] Paths requested by other applications which do not know the token */
+    protected array $except = [
+        '/oauth2/token',
+        '/oauth2/userinfo',
+    ];
+
     public function __construct(protected SessionInterface $session)
     {
     }
@@ -24,12 +30,20 @@ class VerifyCsrfToken implements MiddlewareInterface
     {
         if (
             $this->isReading($request)
+            || $this->isExempt($request)
             || $this->tokensMatch($request)
         ) {
             return $handler->handle($request);
         }
 
         throw new HttpAuthExpired('Authentication Token Mismatch');
+    }
+
+    protected function isExempt(ServerRequestInterface $request): bool
+    {
+        $path = rtrim(strtok($request->getRequestTarget(), '?'), '/');
+
+        return in_array($path, $this->except, true);
     }
 
     protected function isReading(ServerRequestInterface $request): bool

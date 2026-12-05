@@ -78,10 +78,15 @@ function make_navigation(): array
         'admin/tags'         => ['tag.tags', 'tag.edit'],
         'admin/logs'         => ['log.log', 'admin_log'],
         'admin/config'       => ['config.config', 'config.edit'],
+        'admin/oauth2-clients' => ['oauth2.clients', 'oauth2.clients.edit'],
     ];
 
     if (config('autoarrive')) {
         unset($admin_pages['admin_arrive']);
+    }
+
+    if (!config('oauth2_server.enabled')) {
+        unset($admin_pages['admin/oauth2-clients']);
     }
 
     $admin_menu = [];

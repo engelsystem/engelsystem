@@ -1,0 +1,62 @@
+{% extends 'pages/settings/settings.twig' %}
+{% import 'macros/form.twig' as f %}
+{% import 'macros/base.twig' as m %}
+
+{% block title %}{{ __('settings.oauth2_applications') }}{% endblock %}
+
+{% block row_content %}
+    <div class="row">
+        <div class="col-md-12">
+            {{ m.info(__('settings.oauth2_applications.info')) }}
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>{{ __('general.name') }}</th>
+                        <th>{{ __('settings.oauth2_applications.scopes') }}</th>
+                        <th>{{ __('settings.oauth2_applications.authorized_at') }}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for application in applications %}
+                        <tr>
+                            <td>{{ application.client.name }}</td>
+                            <td>
+                                {% for scope in application.scopes %}
+                                    <span class="badge bg-secondary">{{ __('oauth2.scope.' ~ scope) }}</span>
+                                    {% if scope == 'profile' and config('display_full_name') %}
+                                        <span class="badge bg-secondary">{{ __('oauth2.scope.profile.full_name') }}</span>
+                                    {% endif %}
+                                    {% if scope == 'profile' and config('enable_pronoun') %}
+                                        <span class="badge bg-secondary">{{ __('oauth2.scope.profile.pronoun') }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ application.authorized_at.format(__('general.datetime')) }}</td>
+                            <td>
+                                <form action="" enctype="multipart/form-data" method="post">
+                                    {{ csrf() }}
+                                    {{ f.hidden('client_id', application.client.id) }}
+                                    {{ f.submit(__('settings.oauth2_applications.revoke'), {
+                                        'btn_type': 'danger',
+                                        'size': 'sm',
+                                        'icon_left': 'x-circle',
+                                        'confirm_title': __('settings.oauth2_applications.revoke.title', [application.client.name[:40]|e]),
+                                    }) }}
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">{{ __('settings.oauth2_applications.none') }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
