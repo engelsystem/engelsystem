@@ -43,6 +43,9 @@ class ApiRouteHandlerTest extends TestCase
             ['/metrics', true, false],
             ['/metrics/test', false, false],
             ['/health', true, false],
+            ['/oauth2/token', true, false],
+            ['/oauth2/userinfo', true, false],
+            ['/oauth2/authorize', false, false],
         ];
     }
 

@@ -95,6 +95,7 @@ class UserInfoController extends BaseController
             $info['groups'] = $user->groups->pluck('name')->all();
         }
 
-        return $info;
+        // Claims without a value are omitted (OpenID Connect Core 5.3.2)
+        return array_filter($info, fn(mixed $value) => !in_array($value, [null, ''], true));
     }
 }
