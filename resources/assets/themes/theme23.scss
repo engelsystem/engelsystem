@@ -272,12 +272,16 @@ h4,
 
 .card-header {
   border-bottom: 2px solid $p-green;
-  color: $p-black !important;
-}
+  color: $p-paper;
 
-.card-header.bg-dark,
-.card-header.bg-secondary {
-  color: $p-paper !important;
+  &.bg-primary,
+  &.bg-success,
+  &.bg-info,
+  &.bg-warning,
+  &.bg-danger,
+  &.bg-light {
+    color: $p-black !important;
+  }
 }
 
 .bg-info .nav-link,
