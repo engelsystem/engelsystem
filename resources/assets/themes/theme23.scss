@@ -1,0 +1,256 @@
+// 40C3 "Model Citizens"
+
+@import 'dark';
+
+// Typography
+
+$headings-font-weight: 400;
+$font-size-base: 0.95rem;
+
+//== Palette (tokens 0 to 11, A and B)
+
+$p-green: #75b54b;
+$p-teal: #13aea3;
+$p-periwinkle: #999fcd;
+$p-lilac: #b78fbf;
+$p-pink: #eb5d9d;
+$p-rose: #eb6f83;
+$p-orange: #f28931;
+$p-amber: #fab93e;
+$p-sage: #7eae83;
+$p-forest: #3b5831;
+$p-sand: #b69d93;
+$p-brown: #584744;
+$p-paper: #dfeed5;
+$p-black: #031202;
+
+$gray-darker: $p-black;
+$gray-dark: mix($p-black, $p-forest, 70%);
+$gray-light: $p-sage;
+$gray-lighter: $p-paper;
+
+$primary: $p-green;
+$secondary: $p-forest;
+$success: $p-sage;
+$info: $p-teal;
+$warning: $p-amber;
+$danger: $p-rose;
+
+$text-muted: $p-sage;
+
+//== Scaffolding
+
+$body-bg: $p-black;
+$body-color: $p-paper;
+$text-color: $p-paper;
+$link-color: $p-green;
+$link-hover-color: lighten($p-green, 12%);
+
+$border-color: $p-forest;
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+$border-radius-xl: 0;
+$border-radius-xxl: 0;
+$border-radius-pill: 0;
+
+//== Buttons
+
+$btn-color: $p-black;
+$btn-hover-color: $p-black;
+$btn-link-disabled-color: $gray-light;
+
+//== Badges
+
+$badge-color: $p-black;
+
+.badge.bg-light {
+  color: $p-black !important;
+}
+
+.badge.bg-dark {
+  color: $text-muted;
+}
+
+//== Dropdown
+
+$dropdown-bg: $p-black;
+$dropdown-border-color: $p-green;
+$dropdown-link-active-bg: $p-green;
+$dropdown-link-active-color: $p-black;
+$dropdown-link-hover-bg: $p-forest;
+$dropdown-link-hover-color: $p-paper;
+
+$component-active-bg: $p-green;
+
+//== Navbar
+
+$navbar-bg: $p-black;
+$navbar-dark-color: $text-color;
+$navbar-dark-active-color: $p-green;
+$navbar-dark-hover-color: $p-green;
+$navbar-dark-brand-color: $p-green;
+
+//== Forms
+
+$input-bg: $p-black;
+$input-bg-disabled: $p-forest;
+$input-border-color: $p-sage;
+$input-color: $text-color;
+$input-group-addon-bg: $gray-dark;
+
+$form-check-input-checked-color: $p-black;
+$form-switch-color: $text-color;
+$form-switch-checked-color: $p-black;
+
+//== Alerts
+
+$alert-bg-scale: 100%;
+$alert-border-scale: 0%;
+$alert-color-scale: 0%;
+
+code {
+  background-color: $gray-dark;
+  color: $p-amber;
+}
+
+$nav-pills-link-active-color: $p-black;
+$nav-tabs-link-active-color: $p-black;
+
+$card-cap-color: $p-black;
+
+$headings-color: $p-green;
+$headings-small-color: $text-color;
+
+$progress-bar-color: $p-black;
+
+// dark
+@import 'cyborg_variables';
+@import 'cyborg_styles';
+
+// Overrides
+
+html {
+  background-color: $p-black;
+}
+
+::selection {
+  background-color: $p-green;
+  color: $p-black;
+}
+
+:focus-visible {
+  outline: 2px solid $p-green;
+  outline-offset: 2px;
+}
+
+// Square corners everywhere
+* {
+  border-radius: 0 !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6,
+.navbar-brand {
+  font-synthesis: none;
+  letter-spacing: 0.025em;
+}
+
+h1,
+.h1 {
+  font-size: 2.5rem;
+}
+
+h2,
+.h2 {
+  font-size: 2rem;
+}
+
+h3,
+.h3 {
+  font-size: 1.75rem;
+}
+
+h4,
+.h4 {
+  font-size: 1.5rem;
+}
+
+.alert a {
+  color: $p-black;
+  text-decoration: underline;
+}
+
+.navbar {
+  background-color: $navbar-bg;
+  border-bottom: 2px solid $p-green;
+}
+
+.navbar .icon-icon_angel {
+  background-color: $navbar-dark-brand-color;
+}
+
+.navbar-brand {
+  font-family: $headings-font-family;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.card,
+.list-group-item {
+  border-width: 2px;
+}
+
+.card {
+  border-color: $p-green;
+}
+
+.card-header {
+  border-bottom: 2px solid $p-green;
+  color: $p-black !important;
+}
+
+.card-header.bg-dark,
+.card-header.bg-secondary {
+  color: $p-paper !important;
+}
+
+.bg-info .nav-link,
+.bg-warning .card-header,
+.card.bg-primary .card-header a,
+.card.bg-info .card-header a,
+.card.bg-warning .card-header a {
+  color: $p-black !important;
+}
+
+.btn {
+  border-width: 2px;
+  font-synthesis: none;
+}
+
+small {
+  font-weight: 400;
+}
+
+.progress-bar-danger {
+  background-color: $danger;
+}
+
+.progress-bar-warning {
+  background-color: $warning;
+}
+
+.#{$choices-selector}__list--multiple .#{$choices-selector}__item {
+  color: $p-black;
+}
