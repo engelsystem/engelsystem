@@ -584,3 +584,40 @@ input[type='number'] {
   --darkreader-background-ffffff: #fff !important;
   background-color: #fff !important;
 }
+
+tr:has(.admin-shifts-create:not(:checked)) {
+  > td {
+    background: none;
+    box-shadow: none;
+  }
+
+  > td:not(.column_selected) {
+    opacity: 0.5;
+    font-size: 0.8em;
+  }
+
+  .admin-create-shifts-needed-angels {
+    display: none !important;
+  }
+}
+
+.admin-create-shifts-needed-angels {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  grid-auto-flow: dense;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+
+  > div {
+    display: contents;
+  }
+
+  .form-label {
+    grid-column: 2;
+    margin-bottom: 0;
+  }
+
+  .input-group {
+    grid-column: 1;
+  }
+}
