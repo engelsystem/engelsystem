@@ -734,6 +734,12 @@ msgstr "Ja"
 msgid "general.no"
 msgstr "Nein"
 
+msgid "general.approve"
+msgstr "Erlauben"
+
+msgid "general.deny"
+msgstr "Ablehnen"
+
 msgid "Force active"
 msgstr "Dauerhaft aktiv"
 
@@ -900,9 +906,6 @@ msgstr ""
 
 msgid "Confirm"
 msgstr "Bestätigen"
-
-msgid "Deny"
-msgstr "Ablehnen"
 
 msgid "Remove"
 msgstr "Entfernen"
@@ -2290,7 +2293,7 @@ msgid "oauth2.client.secret"
 msgstr "Client-Secret"
 
 msgid "oauth2.client.secret.info"
-msgstr "Kopiere das Client-Secret jetzt, es wird nicht noch einmal angezeigt."
+msgstr "Kopiere dir jetzt das Client-Secret, es wird nicht noch einmal angezeigt."
 
 msgid "oauth2.client.regenerate_secret"
 msgstr "Neues Client-Secret erzeugen"
@@ -2323,11 +2326,11 @@ msgstr "Engeltypen"
 
 msgid "oauth2.client.angel_types.info"
 msgstr ""
-"Nur Mitglieder der ausgewählten Engeltypen können den Client nutzen. Bei beschränkten Engeltypen muss die "
-"Mitgliedschaft bestätigt sein. Leer lassen, um alle Benutzer zuzulassen."
+"Nur Mitglieder der ausgewählten Engeltypen können den Client nutzen. Bei eingeschränkten Engeltypen muss die "
+"Mitgliedschaft bestätigt sein. Leer lassen, um alle Benutzenden zuzulassen."
 
 msgid "oauth2.client.all_users"
-msgstr "Alle Benutzer"
+msgstr "Alle Benutzenden"
 
 msgid "oauth2.scope.profile.full_name"
 msgstr "Deinen Vor- und Nachnamen"
@@ -2340,12 +2343,6 @@ msgstr "Anwendung autorisieren"
 
 msgid "oauth2.authorize.text"
 msgstr "\"%s\" möchte auf dein Konto zugreifen und erhält dabei:"
-
-msgid "oauth2.authorize.approve"
-msgstr "Erlauben"
-
-msgid "oauth2.authorize.deny"
-msgstr "Ablehnen"
 
 msgid "oauth2.authorize.info"
 msgstr "Du kannst den Zugriff jederzeit in deinen Einstellungen widerrufen."

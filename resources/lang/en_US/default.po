@@ -1017,6 +1017,12 @@ msgstr "Yes"
 msgid "general.no"
 msgstr "No"
 
+msgid "general.approve"
+msgstr "Approve"
+
+msgid "general.deny"
+msgstr "Deny"
+
 msgid "general.user"
 msgstr "User"
 
@@ -1401,12 +1407,6 @@ msgstr "Authorize application"
 
 msgid "oauth2.authorize.text"
 msgstr "\"%s\" wants to access your account and will be able to see:"
-
-msgid "oauth2.authorize.approve"
-msgstr "Allow"
-
-msgid "oauth2.authorize.deny"
-msgstr "Deny"
 
 msgid "oauth2.authorize.info"
 msgstr "You can revoke the access in your settings at any time."

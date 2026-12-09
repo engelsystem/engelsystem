@@ -287,7 +287,7 @@ function AngelType_view_members(AngelType $angeltype, $members, $admin_user_ange
                         '/user-angeltypes',
                         ['action' => 'delete', 'user_angeltype_id' => $member->pivot->id]
                     ),
-                    __('Deny'),
+                    __('general.deny'),
                     'btn-sm'
                 ),
             ]);

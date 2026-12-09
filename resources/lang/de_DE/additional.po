@@ -866,7 +866,7 @@ msgid "oauth2.authorize.expired"
 msgstr "Die Autorisierungsanfrage ist abgelaufen, bitte versuche es erneut."
 
 msgid "oauth2.authorize.invalid"
-msgstr "Die Autorisierungsanfrage ist ungültig. Bitte wende dich an die Betreiber der Anwendung."
+msgstr "Die Autorisierungsanfrage ist ungültig. Bitte wende dich an die Betreibenden der Anwendung."
 
 msgid "settings.oauth2_applications.revoke.success"
 msgstr "Zugriff erfolgreich widerrufen."
