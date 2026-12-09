@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class AuthorizationController extends BaseController
 {
+    use ChecksOAuth2ServerEnabled;
     use ConvertsPsrResponses;
     use HasUserNotifications;
 
@@ -45,10 +46,8 @@ class AuthorizationController extends BaseController
         $user = $this->auth->user();
         if (!$user) {
             // Used by AuthController::loginUser to continue here after logging in
-            $this->session->set('oauth2_authorize', [
-                'url'        => $request->getRequestTarget(),
-                'expires_at' => Carbon::now()->addMinutes(10),
-            ]);
+            $this->session->set('oauth2_target_url', $request->getRequestTarget());
+            $this->session->set('oauth2_target_expires_at', Carbon::now()->addMinutes(10));
 
             return $this->redirect->to('/login');
         }

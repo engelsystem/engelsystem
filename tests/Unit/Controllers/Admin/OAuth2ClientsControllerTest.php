@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Engelsystem\Test\Unit\Controllers\Admin;
 
 use Engelsystem\Controllers\Admin\OAuth2ClientsController;
+use Engelsystem\Controllers\OAuth2\ChecksOAuth2ServerEnabled;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Exceptions\ValidationException;
 use Engelsystem\Http\Validation\Validator;
@@ -14,6 +15,7 @@ use Engelsystem\Models\OAuth2Client;
 use Engelsystem\Test\Unit\Controllers\ControllerTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 #[CoversMethod(OAuth2ClientsController::class, '__construct')]
 #[CoversMethod(OAuth2ClientsController::class, 'index')]
@@ -21,6 +23,7 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(OAuth2ClientsController::class, 'save')]
 #[CoversMethod(OAuth2ClientsController::class, 'delete')]
 #[CoversMethod(OAuth2ClientsController::class, 'showEdit')]
+#[CoversTrait(ChecksOAuth2ServerEnabled::class)]
 #[AllowMockObjectsWithoutExpectations]
 class OAuth2ClientsControllerTest extends ControllerTestCase
 {
@@ -28,12 +31,13 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
 
     protected AngelType $angelType;
 
-    public function testConstructDisabled(): void
+    public function testHasPermissionDisabled(): void
     {
+        $controller = $this->app->make(OAuth2ClientsController::class);
         $this->config->set('oauth2_server.enabled', false);
 
         $this->expectException(HttpNotFound::class);
-        $this->app->make(OAuth2ClientsController::class);
+        $controller->hasPermission($this->request, 'index');
     }
 
     public function testIndex(): void

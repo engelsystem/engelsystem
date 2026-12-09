@@ -16,6 +16,8 @@ use Psr\Log\LoggerInterface;
 
 class UserInfoController extends BaseController
 {
+    use ChecksOAuth2ServerEnabled;
+
     public function __construct(
         protected Config $config,
         protected LoggerInterface $log,

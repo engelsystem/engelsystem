@@ -174,7 +174,8 @@ class AuthControllerTest extends ControllerTestCase
 
         $matcher = $this->exactly(2);
         $redirect->expects($matcher)
-            ->method('to')->willReturnCallback(function (...$parameters) use ($matcher, $response) {
+            ->method('to')
+            ->willReturnCallback(function (...$parameters) use ($matcher, $response) {
                 if ($matcher->numberOfInvocations() === 1) {
                     $this->assertSame('/oauth2/authorize?client_id=foo', $parameters[0]);
                 }
@@ -187,18 +188,14 @@ class AuthControllerTest extends ControllerTestCase
         $controller = new AuthController($response, $session, $redirect, $config, $auth, $confirm);
 
         $session->set('previous_page', '/test');
-        $session->set('oauth2_authorize', [
-            'url'        => '/oauth2/authorize?client_id=foo',
-            'expires_at' => Carbon::now()->addMinutes(10),
-        ]);
+        $session->set('oauth2_target_url', '/oauth2/authorize?client_id=foo');
+        $session->set('oauth2_target_expires_at', Carbon::now()->addMinutes(10));
         $controller->loginUser($user);
 
         // Expired authorization requests are ignored
         $session->set('previous_page', '/test');
-        $session->set('oauth2_authorize', [
-            'url'        => '/oauth2/authorize?client_id=foo',
-            'expires_at' => Carbon::now()->subMinute(),
-        ]);
+        $session->set('oauth2_target_url', '/oauth2/authorize?client_id=foo');
+        $session->set('oauth2_target_expires_at', Carbon::now()->subMinute());
         $controller->loginUser($user);
     }
 

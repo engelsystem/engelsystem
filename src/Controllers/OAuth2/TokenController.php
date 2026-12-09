@@ -13,6 +13,7 @@ use Psr\Log\LoggerInterface;
 
 class TokenController extends BaseController
 {
+    use ChecksOAuth2ServerEnabled;
     use ConvertsPsrResponses;
 
     public function __construct(
