@@ -31,8 +31,8 @@
                         {{ csrf() }}
                         {{ f.hidden('request_id', request_id) }}
 
-                        {{ f.submit(__('oauth2.authorize.approve'), {'name': 'approve', 'icon_left': 'check-lg'}) }}
-                        {{ f.button(__('oauth2.authorize.deny'), {'type': 'submit', 'name': 'deny', 'class': 'ms-2'}) }}
+                        {{ f.submit(__('general.approve'), {'name': 'approve', 'icon_left': 'check-lg'}) }}
+                        {{ f.button(__('general.deny'), {'type': 'submit', 'name': 'deny', 'class': 'ms-2'}) }}
                     </form>
 
                     <p class="text-muted small mt-3 mb-0">{{ __('oauth2.authorize.info') }}</p>
