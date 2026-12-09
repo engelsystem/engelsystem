@@ -30,7 +30,7 @@ class OAuth2ServerServiceProvider extends ServiceProvider
 
     protected function createAuthorizationServer(): AuthorizationServer
     {
-        $config = $this->getConfig();
+        $config = $this->getConfigOrNotFound();
 
         $server = new AuthorizationServer(
             $this->app->make(ClientRepository::class),
@@ -61,7 +61,7 @@ class OAuth2ServerServiceProvider extends ServiceProvider
 
     protected function createResourceServer(): ResourceServer
     {
-        $config = $this->getConfig();
+        $config = $this->getConfigOrNotFound();
 
         return new ResourceServer(
             $this->app->make(AccessTokenRepository::class),
@@ -74,7 +74,10 @@ class OAuth2ServerServiceProvider extends ServiceProvider
         return new CryptKey(str_starts_with($path, '/') ? $path : $this->app->get('path') . '/' . $path);
     }
 
-    protected function getConfig(): array
+    /**
+     * The OAuth2 controllers resolve the servers on construction, before ChecksOAuth2ServerEnabled runs
+     */
+    protected function getConfigOrNotFound(): array
     {
         /** @var Config $config */
         $config = $this->app->get('config');

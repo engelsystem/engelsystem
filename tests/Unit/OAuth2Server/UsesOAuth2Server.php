@@ -25,10 +25,21 @@ trait UsesOAuth2Server
             'public_key'        => $this->oauth2KeyPath('public.key'),
             'encryption_key'    => str_repeat('0123456789abcdef', 4),
             'access_token_ttl'  => 60 * 60,
-            'refresh_token_ttl' => 24 * 60 * 60,
+            'refresh_token_ttl' => 60 * 60 * 24,
         ]);
 
         (new OAuth2ServerServiceProvider($this->app))->register();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        if (self::$oauth2KeyDir) {
+            array_map('unlink', glob(self::$oauth2KeyDir . '/*'));
+            rmdir(self::$oauth2KeyDir);
+            self::$oauth2KeyDir = null;
+        }
+
+        parent::tearDownAfterClass();
     }
 
     protected function oauth2KeyPath(string $file): string

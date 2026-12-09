@@ -40,12 +40,10 @@ return [
         \Engelsystem\Helpers\DumpServerServiceProvider::class,
         \Engelsystem\Helpers\UuidServiceProvider::class,
         \Engelsystem\Controllers\Api\UsesAuthServiceProvider::class,
+        \Engelsystem\OAuth2Server\OAuth2ServerServiceProvider::class,
 
         // Plugins
         \Engelsystem\Plugins\PluginServiceProvider::class,
-
-        // OAuth2 Server (Identity Provider)
-        \Engelsystem\OAuth2Server\OAuth2ServerServiceProvider::class,
     ],
 
     // Application middleware
@@ -875,7 +873,7 @@ return [
                 ],
                 'oauth2_server.refresh_token_ttl' => [
                     'type' => 'number',
-                    'default' => 30 * 24 * 60 * 60,
+                    'default' => 60 * 60 * 24 * 30, # 30 days
                     'env' => 'OAUTH2_REFRESH_TOKEN_TTL',
                     'hidden' => true,
                 ],

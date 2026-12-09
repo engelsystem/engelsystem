@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Engelsystem\Controllers\Admin;
 
-use Engelsystem\Config\Config;
 use Engelsystem\Controllers\BaseController;
 use Engelsystem\Controllers\HasUserNotifications;
-use Engelsystem\Http\Exceptions\HttpNotFound;
+use Engelsystem\Controllers\OAuth2\ChecksOAuth2ServerEnabled;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
 use Engelsystem\Http\Response;
@@ -19,6 +18,7 @@ use Psr\Log\LoggerInterface;
 
 class OAuth2ClientsController extends BaseController
 {
+    use ChecksOAuth2ServerEnabled;
     use HasUserNotifications;
 
     /** @var array<string> */
@@ -32,14 +32,10 @@ class OAuth2ClientsController extends BaseController
     public function __construct(
         protected AngelType $angelType,
         protected OAuth2Client $client,
-        protected Config $config,
         protected LoggerInterface $log,
         protected Redirector $redirect,
         protected Response $response
     ) {
-        if (!$this->config->get('oauth2_server.enabled')) {
-            throw new HttpNotFound();
-        }
     }
 
     public function index(): Response

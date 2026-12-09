@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'createAuthorizationServer')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'createResourceServer')]
 #[CoversMethod(OAuth2ServerServiceProvider::class, 'cryptKey')]
-#[CoversMethod(OAuth2ServerServiceProvider::class, 'getConfig')]
+#[CoversMethod(OAuth2ServerServiceProvider::class, 'getConfigOrNotFound')]
 class OAuth2ServerServiceProviderTest extends ServiceProviderTestCase
 {
     use HasDatabase;

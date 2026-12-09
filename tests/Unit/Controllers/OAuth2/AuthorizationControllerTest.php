@@ -58,10 +58,13 @@ class AuthorizationControllerTest extends ControllerTestCase
         $response = $this->createController()->authorize($request);
 
         $this->assertEquals('http://localhost/login', $response->getHeaderLine('location'));
-        $stored = $this->session->get('oauth2_authorize');
-        $this->assertEquals($request->getRequestTarget(), $stored['url']);
-        $this->assertStringStartsWith('/oauth2/authorize?', $stored['url']);
-        $this->assertTrue($stored['expires_at']->between(Carbon::now()->addMinutes(9), Carbon::now()->addMinutes(11)));
+        $targetUrl = $this->session->get('oauth2_target_url');
+        $this->assertEquals($request->getRequestTarget(), $targetUrl);
+        $this->assertStringStartsWith('/oauth2/authorize?', $targetUrl);
+        $this->assertTrue($this->session->get('oauth2_target_expires_at')->between(
+            Carbon::now()->addMinutes(9),
+            Carbon::now()->addMinutes(11)
+        ));
     }
 
     public function testAuthorize(): void

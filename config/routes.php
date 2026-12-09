@@ -18,7 +18,7 @@ $route->get('/login', 'AuthController@login');
 $route->post('/login', 'AuthController@postLogin');
 $route->get('/logout', 'AuthController@logout');
 
-// OAuth (client - Engelsystem as consumer)
+// OAuth Client (Engelsystem as consumer)
 $route->addGroup(
     '/oauth/{provider}',
     function (RouteCollector $route): void {
