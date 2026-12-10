@@ -435,7 +435,7 @@ function make_select($items, $selected, $name, $title = null, $ownSelect = [], $
         $htmlItems[] = '<div class="form-check">'
             . '<input class="form-check-input" type="checkbox" id="' . $id . '" name="' . $name . '[]" value="' . $item['id'] . '" '
             . (in_array($item['id'], $selected) ? ' checked="checked"' : '')
-            . '><label class="form-check-label" for="' . $id . '">' . htmlspecialchars($item['name']) . '</label>'
+            . '><label class="form-check-label text-break" for="' . $id . '">' . htmlspecialchars($item['name']) . '</label>'
             . (!isset($item['enabled']) || $item['enabled'] ? '' : icon('mortarboard-fill'))
             . '</div>'
             . ($break ? '<hr class="border border-info border-2 opacity-75" id="angel_types_selection_hr">' : '');
