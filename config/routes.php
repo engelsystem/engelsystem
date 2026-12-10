@@ -34,6 +34,7 @@ $route->addGroup(
     function (RouteCollector $route): void {
         $route->get('/profile', 'SettingsController@profile');
         $route->post('/profile', 'SettingsController@saveProfile');
+        $route->post('/email-confirmation', 'SettingsController@confirmEmail');
         $route->get('/password', 'SettingsController@password');
         $route->post('/password', 'SettingsController@savePassword');
         $route->get('/theme', 'SettingsController@theme');
