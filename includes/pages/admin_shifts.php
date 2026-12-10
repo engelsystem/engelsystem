@@ -336,7 +336,7 @@ function admin_shifts()
             }
 
             $shifts_table = [];
-            foreach ($shifts as $shift) {
+            foreach ($shifts as $shiftIndex => $shift) {
                 $shiftType = $shifttypes_source->find($shift['shift_type_id']);
                 $location = $locations->find($shift['location_id']);
 
@@ -345,6 +345,14 @@ function admin_shifts()
                 /** @var Carbon $end */
                 $end = $shift['end'];
                 $shifts_table_entry = [
+                    'selected'      => form_checkbox(
+                        'shifts[' . $shiftIndex . '][create]',
+                        '',
+                        true,
+                        '1',
+                        null,
+                        'admin-shifts-create'
+                    ),
                     'timeslot'      =>
                         icon('clock-history') . ' '
                         . dateWithEventDay($start->format('Y-m-d')) . ' ' . $start->format(__('H:i'))
@@ -362,10 +370,16 @@ function admin_shifts()
                 ];
                 foreach ($types as $type) {
                     if (isset($needed_angel_types[$type->id]) && $needed_angel_types[$type->id] > 0) {
-                        $shifts_table_entry['needed_angels'] .= '<b>' . AngelType_name_render($type) . ':</b> '
-                            . $needed_angel_types[$type->id] . '<br />';
+                        $shifts_table_entry['needed_angels'] .= form_spinner(
+                            'shifts[' . $shiftIndex . '][angels][' . $type->id . ']',
+                            AngelType_name_render($type),
+                            (int) $needed_angel_types[$type->id],
+                            class: 'input-group-sm'
+                        );
                     }
                 }
+                $shifts_table_entry['needed_angels'] = '<div class="admin-create-shifts-needed-angels">'
+                    . $shifts_table_entry['needed_angels'] . '</div>';
                 $shifts_table[] = $shifts_table_entry;
             }
 
@@ -423,6 +437,7 @@ function admin_shifts()
                     $shiftsCreationHint,
                     $tagsList,
                     table([
+                        'selected'      => '',
                         'timeslot'      => __('Time and location'),
                         'title'         => __('Type and title'),
                         'needed_angels' => __('Needed angels'),
@@ -439,13 +454,33 @@ function admin_shifts()
             throw_redirect(url('/admin-shifts'));
         }
 
+        $shiftsInput = $request->request->all('shifts');
+        $shiftsToCreate = array_filter(
+            $session->get('admin_shifts_shifts'),
+            fn($shiftIndex) => !empty($shiftsInput[$shiftIndex]['create']),
+            ARRAY_FILTER_USE_KEY
+        );
+
         $tagList = collect();
         foreach ($tags as $tagName) {
             $tagList->add(Tag::whereName($tagName)->firstOrCreate(['name' => $tagName]));
         }
 
         $transactionId = Str::uuid();
-        foreach ($session->get('admin_shifts_shifts', []) as $shift) {
+        foreach ($shiftsToCreate as $shiftIndex => $shift) {
+            $neededAngelTypes = $session->get('admin_shifts_types');
+            foreach ((array) ($shiftsInput[$shiftIndex]['angels'] ?? []) as $typeId => $count) {
+                $count = filter_var($count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                if (isset($neededAngelTypes[$typeId]) && $count !== false) {
+                    $neededAngelTypes[$typeId] = $count;
+                }
+            }
+
+            // Skip shifts without any needed angels
+            if (array_sum($neededAngelTypes) == 0) {
+                continue;
+            }
+
             $shift = new Shift($shift);
             $shift->url = '';
             $shift->transaction_id = $transactionId;
@@ -453,7 +488,7 @@ function admin_shifts()
             $shift->save();
 
             $needed_angel_types_info = [];
-            foreach ($session->get('admin_shifts_types', []) as $type_id => $count) {
+            foreach ($neededAngelTypes as $type_id => $count) {
                 $angel_type_source = AngelType::find($type_id);
                 if (!empty($angel_type_source) && $count > 0) {
                     $neededAngelType = new NeededAngelType();

@@ -23,10 +23,17 @@ function form_hidden($name, $value)
  * @param int $value
  * @param array $data_attributes
  * @param bool $isDisabled
+ * @param string $class
  * @return string
  */
-function form_spinner(string $name, string $label, int $value, array $data_attributes = [], bool $isDisabled = false)
-{
+function form_spinner(
+    string $name,
+    string $label,
+    int $value,
+    array $data_attributes = [],
+    bool $isDisabled = false,
+    string $class = '',
+) {
     $id = 'spinner-' . $name;
     $attr = '';
     foreach ($data_attributes as $attr_key => $attr_value) {
@@ -35,7 +42,7 @@ function form_spinner(string $name, string $label, int $value, array $data_attri
     $disabled = $isDisabled ? ' disabled' : '';
 
     return form_element($label, '
-        <div class="input-group">
+        <div class="input-group' . ($class ? ' ' . $class : '') . '">
             <input id="' . $id . '" class="form-control" type="number" min="0" step="1" name="' . $name . '" value="' . $value . '"' . $attr . $disabled . '/>
             <button class="btn btn-secondary spinner-down' . $disabled . '" type="button" data-input-id="' . $id . '"' . $attr . '>
                 ' . icon('dash-lg') . '

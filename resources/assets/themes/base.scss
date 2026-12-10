@@ -575,3 +575,34 @@ input[type='color' i] {
   --darkreader-background-ffffff: #fff !important;
   background-color: #fff !important;
 }
+
+tr:has(.admin-shifts-create:not(:checked)) {
+  > td {
+    background: none;
+    box-shadow: none;
+  }
+
+  > td:not(.column_selected) {
+    opacity: 0.5;
+    font-size: 0.8em;
+  }
+
+  .admin-create-shifts-needed-angels {
+    display: none !important;
+  }
+}
+
+.admin-create-shifts-needed-angels {
+  display: grid;
+  grid-template-columns: 1fr 8.5rem;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+
+  > div {
+    display: contents;
+  }
+
+  .form-label {
+    margin-bottom: 0;
+  }
+}
