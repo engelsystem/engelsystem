@@ -79,7 +79,7 @@ function location_view(Location $location, ShiftsFilterRenderer $shiftsFilterRen
     $link = back_button(url('/locations'));
     return page_with_title(
         $link .
-        icon('pin-map-fill') . htmlspecialchars($location->name),
+        icon('pin-map-fill align-self-start') . '<span class="text-break">' . htmlspecialchars($location->name) . '</span>',
         [
         $assignNotice,
         auth()->can('locations.edit') ? buttons([
@@ -107,11 +107,15 @@ function location_view(Location $location, ShiftsFilterRenderer $shiftsFilterRen
  */
 function location_name_render(Location $location)
 {
+    $name = htmlspecialchars($location->name);
+
     if (auth()->can('locations.view')) {
-        return '<a href="' . location_link($location) . '">'
-            . icon('pin-map-fill') . htmlspecialchars($location->name)
+        return '<a href="' . location_link($location) . '" class="location-name d-inline-block text-truncate align-bottom" title="' . $name . '">'
+            . icon('pin-map-fill') . $name
             . '</a>';
     }
 
-    return icon('pin-map-fill') . htmlspecialchars($location->name);
+    return '<span class="location-name d-inline-block text-truncate align-bottom" title="' . $name . '">'
+        . icon('pin-map-fill') . $name
+        . '</span>';
 }
