@@ -13,6 +13,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+#[CoversMethod(VerifyCsrfToken::class, 'isExempt')]
 #[CoversMethod(VerifyCsrfToken::class, 'isReading')]
 #[CoversMethod(VerifyCsrfToken::class, 'process')]
 #[CoversMethod(VerifyCsrfToken::class, '__construct')]
@@ -32,12 +33,16 @@ class VerifyCsrfTokenTest extends TestCase
 
         $middleware = $this->getMockBuilder(VerifyCsrfToken::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['tokensMatch'])
+            ->onlyMethods(['tokensMatch', 'isExempt'])
             ->getMock();
 
         $middleware->expects($this->exactly(2))
             ->method('tokensMatch')
             ->willReturnOnConsecutiveCalls(true, false);
+
+        $middleware->expects($this->exactly(2))
+            ->method('isExempt')
+            ->willReturn(false);
 
         // Results in true, false, false
         $request->expects($this->exactly(3))
@@ -63,11 +68,15 @@ class VerifyCsrfTokenTest extends TestCase
 
         $middleware = $this->getMockBuilder(VerifyCsrfToken::class)
             ->setConstructorArgs([$session])
-            ->onlyMethods(['isReading'])
+            ->onlyMethods(['isReading', 'isExempt'])
             ->getMock();
 
         $middleware->expects($this->atLeastOnce())
             ->method('isReading')
+            ->willReturn(false);
+
+        $middleware->expects($this->atLeastOnce())
+            ->method('isExempt')
             ->willReturn(false);
 
         $handler->expects($this->exactly(3))
@@ -109,6 +118,46 @@ class VerifyCsrfTokenTest extends TestCase
         // Header and POST tokens
         $middleware->process($request, $handler);
         // No tokens
+        $this->expectException(HttpAuthExpired::class);
+        $middleware->process($request, $handler);
+    }
+
+    public function testIsExempt(): void
+    {
+        $request = $this->getMockBuilder(ServerRequestInterface::class)->getMock();
+        $handler = $this->getMockBuilder(RequestHandlerInterface::class)->getMock();
+        $response = $this->getStubBuilder(ResponseInterface::class)->getStub();
+        $session = $this->getStubBuilder(SessionInterface::class)->getStub();
+
+        $middleware = new VerifyCsrfToken($session);
+
+        $handler->expects($this->exactly(4))
+            ->method('handle')
+            ->willReturn($response);
+
+        $request->expects($this->exactly(5))
+            ->method('getMethod')
+            ->willReturn('POST');
+
+        $request->expects($this->exactly(5))
+            ->method('getRequestTarget')
+            ->willReturnOnConsecutiveCalls(
+                '/oauth2/token',
+                '/oauth2/token/',
+                '/oauth2/token?foo=bar',
+                '/oauth2/userinfo',
+                '/other/path'
+            );
+
+        // Exempt path
+        $middleware->process($request, $handler);
+        // Exempt path with trailing slash
+        $middleware->process($request, $handler);
+        // Exempt path with query string
+        $middleware->process($request, $handler);
+        // Other exempt path
+        $middleware->process($request, $handler);
+        // Not exempt, no token
         $this->expectException(HttpAuthExpired::class);
         $middleware->process($request, $handler);
     }

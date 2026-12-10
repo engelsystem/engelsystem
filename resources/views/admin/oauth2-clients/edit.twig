@@ -1,0 +1,96 @@
+{% extends 'layouts/app.twig' %}
+{% import 'macros/base.twig' as m %}
+{% import 'macros/form.twig' as f %}
+
+{% block title %}{{ client and client.id ? __('oauth2.client.edit') : __('oauth2.client.add') }}{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>
+            {{ m.back(url('/admin/oauth2-clients')) }}
+            {{ block('title') }}
+        </h1>
+
+        {% include 'layouts/parts/messages.twig' %}
+
+        {% if secret %}
+            {{ m.alert(__('oauth2.client.secret.info'), 'warning') }}
+            {{ f.input('secret', __('oauth2.client.secret'), {'value': secret, 'readonly': true}) }}
+        {% endif %}
+
+        <form action="" enctype="multipart/form-data" method="post">
+            {{ csrf() }}
+
+            <div class="row">
+                <div class="col-lg-6">
+                    {{ f.input('name', __('general.name'), {
+                        'required': true,
+                        'required_icon': true,
+                        'value': client ? client.name : '',
+                        'max_length': 255,
+                    }) }}
+
+                    {% if client and client.id %}
+                        {{ f.input('identifier', __('oauth2.client.identifier'), {
+                            'value': client.identifier,
+                            'readonly': true,
+                        }) }}
+                    {% endif %}
+
+                    {{ f.textarea('redirect_uris', __('oauth2.client.redirect_uris'), {
+                        'required': true,
+                        'required_icon': true,
+                        'value': client ? client.redirect_uris|join("\n") : '',
+                        'rows': 3,
+                        'info': __('oauth2.client.redirect_uris.info'),
+                    }) }}
+
+                    {{ f.switch('confidential', __('oauth2.client.confidential'), {
+                        'checked': client ? client.confidential : true,
+                        'info': __('oauth2.client.confidential.info'),
+                    }) }}
+
+                    {% if client and client.secret %}
+                        {{ f.switch('regenerate_secret', __('oauth2.client.regenerate_secret')) }}
+                    {% endif %}
+
+                    {{ f.switch('active', __('oauth2.client.active'), {
+                        'checked': client ? client.active : true,
+                    }) }}
+                </div>
+
+                <div class="col-lg-6">
+                    {{ f.select('scopes', __('oauth2.client.scopes'), scopes, {
+                        'multiple': true,
+                        'required': true,
+                        'required_icon': true,
+                        'translate': true,
+                        'selected': client ? client.scopes : [],
+                    }) }}
+
+                    {{ f.select('grants', __('oauth2.client.grants'), grants, {
+                        'multiple': true,
+                        'required': true,
+                        'required_icon': true,
+                        'selected': client ? client.grants : grants|keys,
+                    }) }}
+
+                    {{ f.select('angel_types', __('oauth2.client.angel_types'), angel_types, {
+                        'multiple': true,
+                        'selected': client ? client.angelTypes.pluck('id').all() : [],
+                        'info': __('oauth2.client.angel_types.info'),
+                    }) }}
+                </div>
+            </div>
+
+            {{ f.submit(__('form.save'), {'icon_left': 'save'}) }}
+
+            {% if client and client.id %}
+                {{ f.delete(__('form.delete'), {
+                    'confirm_title': __('oauth2.client.delete.title', [client.name[:40]|e]),
+                    'class': 'ms-2',
+                }) }}
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

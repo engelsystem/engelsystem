@@ -1,0 +1,43 @@
+{% extends 'layouts/app.twig' %}
+{% import 'macros/base.twig' as m %}
+{% import 'macros/form.twig' as f %}
+
+{% block title %}{{ __('oauth2.authorize.title') }}{% endblock %}
+
+{% block content %}
+    <div class="row mt-5 mb-5">
+        <div class="col-md-6 offset-md-3 col-lg-4 offset-lg-4">
+            <div class="card {{ m.type_bg_class() }}">
+                <div class="card-body">
+                    <h2 class="card-title">{{ block('title') }}</h2>
+
+                    <p>{{ __('oauth2.authorize.text', [client.name]) }}</p>
+
+                    {% if scopes is not empty %}
+                        <ul>
+                            {% for scope in scopes %}
+                                <li>{{ __('oauth2.scope.' ~ scope.identifier) }}</li>
+                                {% if scope.identifier == 'profile' and config('display_full_name') %}
+                                    <li>{{ __('oauth2.scope.profile.full_name') }}</li>
+                                {% endif %}
+                                {% if scope.identifier == 'profile' and config('enable_pronoun') %}
+                                    <li>{{ __('oauth2.scope.profile.pronoun') }}</li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <form action="" enctype="multipart/form-data" method="post">
+                        {{ csrf() }}
+                        {{ f.hidden('request_id', request_id) }}
+
+                        {{ f.submit(__('general.approve'), {'name': 'approve', 'icon_left': 'check-lg'}) }}
+                        {{ f.button(__('general.deny'), {'type': 'submit', 'name': 'deny', 'class': 'ms-2'}) }}
+                    </form>
+
+                    <p class="text-muted small mt-3 mb-0">{{ __('oauth2.authorize.info') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

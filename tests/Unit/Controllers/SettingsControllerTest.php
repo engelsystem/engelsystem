@@ -18,6 +18,9 @@ use Engelsystem\Http\UrlGenerator;
 use Engelsystem\Http\Validation\Validator;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\OAuth;
+use Engelsystem\Models\OAuth2AccessToken;
+use Engelsystem\Models\OAuth2Client;
+use Engelsystem\Models\OAuth2RefreshToken;
 use Engelsystem\Models\Session as SessionModel;
 use Engelsystem\Models\User\License;
 use Engelsystem\Models\User\Settings;
@@ -54,6 +57,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 #[CoversMethod(SettingsController::class, 'settingsMenu')]
 #[CoversMethod(SettingsController::class, 'apiKeyReset')]
 #[CoversMethod(SettingsController::class, 'checkOauthHidden')]
+#[CoversMethod(SettingsController::class, 'oauth2Applications')]
+#[CoversMethod(SettingsController::class, 'oauth2ApplicationsRevoke')]
 #[AllowMockObjectsWithoutExpectations]
 class SettingsControllerTest extends ControllerTestCase
 {
@@ -632,6 +637,77 @@ class SettingsControllerTest extends ControllerTestCase
         $this->assertNull(SessionModel::find($this->secondSession->id));
     }
 
+    public function testOauth2ApplicationsDisabled(): void
+    {
+        $this->expectException(HttpNotFound::class);
+        $this->controller->oauth2Applications();
+    }
+
+    public function testOauth2Applications(): void
+    {
+        $this->config->set('oauth2_server.enabled', true);
+        $client = OAuth2Client::factory()->create();
+        $tokenData = ['user_id' => $this->user->id, 'oauth2_client_id' => $client->id];
+        OAuth2AccessToken::factory()->create($tokenData + ['scopes' => ['profile']]);
+        $expired = OAuth2AccessToken::factory()->create($tokenData + [
+            'scopes'     => ['email'],
+            'expires_at' => Carbon::now()->subHour(),
+        ]);
+        OAuth2RefreshToken::factory()->create(['access_token_id' => $expired->id]);
+        OAuth2AccessToken::factory()->create($tokenData + ['scopes' => ['groups'], 'revoked' => true]);
+        OAuth2AccessToken::factory()->create($tokenData + [
+            'scopes'     => ['angeltypes'],
+            'expires_at' => Carbon::now()->subHour(),
+        ]);
+        OAuth2AccessToken::factory()->create();
+
+        $this->response->expects($this->once())
+            ->method('withView')
+            ->willReturnCallback(function ($view, $data) use ($client) {
+                $this->assertEquals('pages/settings/oauth2-applications', $view);
+                $this->assertArrayHasKey('settings_menu', $data);
+                $this->assertCount(1, $data['applications']);
+
+                $application = $data['applications'][$client->id];
+                $this->assertEquals($client->id, $application['client']->id);
+                $this->assertEquals(['profile', 'email'], $application['scopes']->values()->all());
+
+                return $this->response;
+            });
+
+        $this->controller->oauth2Applications();
+    }
+
+    public function testOauth2ApplicationsRevokeDisabled(): void
+    {
+        $this->expectException(HttpNotFound::class);
+        $this->controller->oauth2ApplicationsRevoke($this->request);
+    }
+
+    public function testOauth2ApplicationsRevoke(): void
+    {
+        $this->config->set('oauth2_server.enabled', true);
+        $client = OAuth2Client::factory()->create();
+        $token = OAuth2AccessToken::factory()->create([
+            'user_id'          => $this->user->id,
+            'oauth2_client_id' => $client->id,
+        ]);
+        $refreshToken = OAuth2RefreshToken::factory()->create(['access_token_id' => $token->id]);
+        $otherToken = OAuth2AccessToken::factory()->create(['oauth2_client_id' => $client->id]);
+        $this->response->expects($this->once())
+            ->method('redirectTo')
+            ->with('http://localhost/settings/oauth2-applications')
+            ->willReturn($this->response);
+
+        $this->controller->oauth2ApplicationsRevoke($this->request->withParsedBody(['client_id' => $client->id]));
+
+        $this->assertTrue($token->fresh()->revoked);
+        $this->assertTrue($refreshToken->fresh()->revoked);
+        $this->assertFalse($otherToken->fresh()->revoked);
+        $this->assertHasNotification('settings.oauth2_applications.revoke.success');
+        $this->assertTrue($this->log->hasInfoThatContains('Revoked OAuth2 access'));
+    }
+
     public function testCertificateIfsg(): void
     {
         config(['ifsg_enabled' => true, 'ifsg_light_enabled' => true]);
@@ -916,6 +992,19 @@ class SettingsControllerTest extends ControllerTestCase
 
         $menu = $this->controller->settingsMenu();
         $this->assertArrayNotHasKey('http://localhost/settings/oauth', $menu);
+    }
+
+    public function testSettingsMenuWithOAuth2Server(): void
+    {
+        $this->assertArrayNotHasKey('http://localhost/settings/oauth2-applications', $this->controller->settingsMenu());
+
+        $this->config->set('oauth2_server.enabled', true);
+
+        $menu = $this->controller->settingsMenu();
+        $this->assertEquals(
+            ['title' => 'settings.oauth2_applications', 'icon' => 'box-arrow-in-right'],
+            $menu['http://localhost/settings/oauth2-applications']
+        );
     }
 
     public function testSettingsMenuWithIfsg(): void

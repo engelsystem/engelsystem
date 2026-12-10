@@ -734,6 +734,12 @@ msgstr "Ja"
 msgid "general.no"
 msgstr "Nein"
 
+msgid "general.approve"
+msgstr "Erlauben"
+
+msgid "general.deny"
+msgstr "Ablehnen"
+
 msgid "Force active"
 msgstr "Dauerhaft aktiv"
 
@@ -900,9 +906,6 @@ msgstr ""
 
 msgid "Confirm"
 msgstr "Bestätigen"
-
-msgid "Deny"
-msgstr "Ablehnen"
 
 msgid "Remove"
 msgstr "Entfernen"
@@ -2267,3 +2270,100 @@ msgstr "Plugin aktivieren"
 
 msgid "plugin.disable"
 msgstr "Plugin deaktivieren"
+
+msgid "oauth2.clients"
+msgstr "OAuth2-Clients"
+
+msgid "oauth2.clients.none"
+msgstr "Noch keine OAuth2-Clients."
+
+msgid "oauth2.client.add"
+msgstr "OAuth2-Client hinzufügen"
+
+msgid "oauth2.client.edit"
+msgstr "OAuth2-Client bearbeiten"
+
+msgid "oauth2.client.delete.title"
+msgstr "OAuth2-Client \"%s\" löschen"
+
+msgid "oauth2.client.identifier"
+msgstr "Client-ID"
+
+msgid "oauth2.client.secret"
+msgstr "Client-Secret"
+
+msgid "oauth2.client.secret.info"
+msgstr "Kopiere dir jetzt das Client-Secret, es wird nicht noch einmal angezeigt."
+
+msgid "oauth2.client.regenerate_secret"
+msgstr "Neues Client-Secret erzeugen"
+
+msgid "oauth2.client.redirect_uris"
+msgstr "Redirect-URIs"
+
+msgid "oauth2.client.redirect_uris.info"
+msgstr "Eine URI pro Zeile"
+
+msgid "oauth2.client.confidential"
+msgstr "Vertraulicher Client"
+
+msgid "oauth2.client.confidential.info"
+msgstr ""
+"Vertrauliche Clients melden sich mit einem Client-Secret an. Öffentliche Clients wie Mobile Apps nutzen "
+"stattdessen PKCE."
+
+msgid "oauth2.client.active"
+msgstr "Aktiv"
+
+msgid "oauth2.client.scopes"
+msgstr "Scopes"
+
+msgid "oauth2.client.grants"
+msgstr "Grant-Typen"
+
+msgid "oauth2.client.angel_types"
+msgstr "Engeltypen"
+
+msgid "oauth2.client.angel_types.info"
+msgstr ""
+"Nur Mitglieder der ausgewählten Engeltypen können den Client nutzen. Bei eingeschränkten Engeltypen muss die "
+"Mitgliedschaft bestätigt sein. Leer lassen, um alle Benutzenden zuzulassen."
+
+msgid "oauth2.client.all_users"
+msgstr "Alle Benutzenden"
+
+msgid "oauth2.scope.profile.full_name"
+msgstr "Deinen Vor- und Nachnamen"
+
+msgid "oauth2.scope.profile.pronoun"
+msgstr "Dein Pronomen"
+
+msgid "oauth2.authorize.title"
+msgstr "Anwendung autorisieren"
+
+msgid "oauth2.authorize.text"
+msgstr "\"%s\" möchte auf dein Konto zugreifen und erhält dabei:"
+
+msgid "oauth2.authorize.info"
+msgstr "Du kannst den Zugriff jederzeit in deinen Einstellungen widerrufen."
+
+msgid "settings.oauth2_applications"
+msgstr "Anwendungen"
+
+msgid "settings.oauth2_applications.info"
+msgstr "Diese Anwendungen können auf dein Konto zugreifen."
+
+msgid "settings.oauth2_applications.none"
+msgstr "Keine Anwendung kann auf dein Konto zugreifen."
+
+msgid "settings.oauth2_applications.scopes"
+msgstr "Zugriff auf"
+
+msgid "settings.oauth2_applications.authorized_at"
+msgstr "Autorisiert am"
+
+msgid "settings.oauth2_applications.revoke"
+msgstr "Widerrufen"
+
+msgid "settings.oauth2_applications.revoke.title"
+msgstr "Zugriff von \"%s\" widerrufen"
