@@ -578,10 +578,12 @@ input[type='color' i] {
 
 tr:has(.admin-shifts-create:not(:checked)) {
   > td {
-    opacity: 0.5;
+    background: none;
+    box-shadow: none;
   }
 
   > td:not(.column_selected) {
+    opacity: 0.5;
     font-size: 0.8em;
   }
 
