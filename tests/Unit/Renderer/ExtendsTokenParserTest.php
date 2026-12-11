@@ -8,6 +8,7 @@ use Engelsystem\Renderer\ExtendsTokenParser;
 use Engelsystem\Test\Unit\TestCase;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use Twig\Environment as Twig;
+use Twig\Error\LoaderError;
 use Twig\Error\SyntaxError;
 use Twig\Loader\FilesystemLoader;
 use Twig\Loader\LoaderInterface;
@@ -47,6 +48,14 @@ class ExtendsTokenParserTest extends TestCase
         $this->expectException(SyntaxError::class);
 
         $this->twig->load('extends-error.twig');
+    }
+
+    public function testParseExtendsNotExisting(): void
+    {
+        $template = $this->twig->load('extends-not-existing.twig');
+
+        $this->expectException(LoaderError::class);
+        $template->render();
     }
 
     protected function setUp(): void

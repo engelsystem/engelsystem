@@ -16,7 +16,7 @@ Displays a describing text below a form if defined.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 @param {string} [opt.raw_form_text=false] - Disables text escaping.
 #}
-{% macro form_text(opt) %}
+{% macro form_text(opt={}) %}
     {% if opt.form_text|default('') %}
         <div class="form-text">
             {% if opt.raw_form_text|default(false) %}
@@ -54,7 +54,7 @@ Renders an input field wrapped in a DIV with mb-3.
 @param {bool} [opt.readonly=false] - Whether to add the "readonly" attribute. Defaults to false.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro input(name, label, opt) %}
+{% macro input(name, label=null, opt={}) %}
     <div class="mb-3">
         {% if label -%}
             <label for="{{ name }}" class="form-label {% if opt.hide_label|default(false) %}visually-hidden{% endif %}">
@@ -110,7 +110,7 @@ Also adds buttons to increment / decrement the value.
 @param {bool} [opt.readonly=false] - Whether to add the "readonly" attribute. Defaults to false.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro number(name, label, opt) %}
+{% macro number(name, label=null, opt={}) %}
     <div class="mb-3">
         {% if label -%}
             <label class="form-label" for="{{ name }}">{{ label }}</label>
@@ -170,7 +170,7 @@ Also adds buttons to increment / decrement the value.
 @param {string} [opt.no_div=false] - Optionaly don't add a div. Defaults to false.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro textarea(name, label, opt) %}
+{% macro textarea(name, label=null, opt={}) %}
     {% if not opt.no_div|default(false) -%}
         <div class="mb-3">
     {% endif -%}
@@ -220,7 +220,7 @@ Renders a select element wrapped in a DIV with mb-3.
 @param {bool} [opt.default_option] - If set a default option with the param as label and an empty value will be added.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro select(name, label, data, opt) %}
+{% macro select(name, label=null, data={}, opt={}) %}
     <div class="mb-3">
         {% if label -%}
             <label class="form-label" for="{{ opt.id|default(name) }}">
@@ -274,7 +274,7 @@ Renders a Bootstrap checkbox element with mb-3.
 @param {string} [opt.class="mb-3"] - CSS classes for the checkbox element. Defaults to "mb-3".
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro checkbox(name, label, opt) %}
+{% macro checkbox(name, label=null, opt={}) %}
     <div class="form-check {{ opt.class is defined ? opt.class : 'mb-3' }}">
         <input class="form-check-input" type="checkbox" id="{{ name }}" name="{{ name }}"
             value="{{ opt.value|default('1') }}"
@@ -331,7 +331,7 @@ Renders a button.
 @param {bool} [opt.disabled=false] - Whether to add the "disabled" attribute. Defaults to false.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro button(label, opt) %}
+{% macro button(label=null, opt={}) %}
     {%- set icon_left = opt.icon_left is defined ? '<span class="bi bi-' ~ opt.icon_left ~ '"></span>' : '' %}
     {%- set icon_right = opt.icon_right is defined ? '<span class="bi bi-' ~ opt.icon_right ~ '"></span>' : '' %}
     <button
@@ -348,7 +348,7 @@ Renders a button.
         {%- if opt.confirm_button_text is defined %}
             data-confirm_button_text="{{ icon_left ~ ' ' ~ opt.confirm_button_text ~ ' ' ~ icon_right }}"
         {%- endif -%}
-        {%- for key, value in opt.attr|default({}) %} {{ key }}="{{ value }}"{% endfor -%}
+        {%- for key, value in opt.attr|default({}) %} {{ key }}="{{ value|escape('html_attr') }}"{% endfor -%}
     >
         {{ icon_left|raw }}
         {{ label }}
@@ -357,18 +357,18 @@ Renders a button.
     {{ _self.form_text(opt) }}
 {%- endmacro %}
 
-{% macro submit(label, opt) %}
+{% macro submit(label=null, opt={}) %}
     {{ _self.button(label|default(__('form.submit')), {'type': 'submit', 'btn_type': 'primary'}|merge(opt|default({}))) }}
 {%- endmacro %}
 
-{% macro save(label, opt) %}
+{% macro save(label=null, opt={}) %}
     {{ _self.submit(label|default(' '), {
         'icon_left': 'save',
         'title': __('form.save'),
     }|merge(opt|default({}))) }}
 {%- endmacro %}
 
-{% macro delete(label, opt) %}
+{% macro delete(label=null, opt={}) %}
     {{ _self.submit(label|default(' '), {
         'icon_left': 'trash',
         'title': __('form.delete'),
@@ -391,7 +391,7 @@ Renders a "checkbox" element that will be styled as switch.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 @param {bool} [opt.raw_label=false] - Disables text escaping for the label. Defaults to false.
 #}
-{% macro switch(name, label, opt) %}
+{% macro switch(name, label=null, opt={}) %}
     <div class="form-check form-switch mb-3">
         <input class="form-check-input" type="checkbox" id="{{ name }}" name="{{ name }}"
             value="{{ opt.value|default('1') }}"
@@ -423,11 +423,11 @@ Renders a color input field.
 @param {string} label - If not empty a "label" element with this text will be rendered.
 @param {string} [opt] - Additional configuration, see input() macro
 #}
-{% macro color(name, label, opt) %}
+{% macro color(name, label=null, opt={}) %}
     {{ _self.input(name, label, {'type': 'color'}|merge(opt|default({}))) }}
 {%- endmacro %}
 
-{% macro formData(name, default) -%}
+{% macro formData(name, default=null) -%}
     {{ session_pop('form-data-' ~ name|replace({'.': '_'}), default) }}
 {%- endmacro %}
 
@@ -452,7 +452,7 @@ Renders a radio button group.
                                         Defaults to false.
 @param {string} [opt.form_text] - If set a describing text is desplayed below.
 #}
-{% macro radio(name, label, data, opt) %}
+{% macro radio(name, label=null, data={}, opt={}) %}
     {% if label -%}
         <label class="form-label mt-3" for="{{ opt.id|default(name) }}">
             {{ label }}
