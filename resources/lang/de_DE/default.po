@@ -2289,6 +2289,18 @@ msgstr "OAuth2-Client \"%s\" löschen"
 msgid "oauth2.client.identifier"
 msgstr "Client-ID"
 
+msgid "oauth2.client.endpoints"
+msgstr "OAuth2-Endpunkte"
+
+msgid "oauth2.client.endpoint.authorize"
+msgstr "Autorisierungs-URL"
+
+msgid "oauth2.client.endpoint.token"
+msgstr "Token-URL"
+
+msgid "oauth2.client.endpoint.userinfo"
+msgstr "UserInfo-URL"
+
 msgid "oauth2.client.secret"
 msgstr "Client-Secret"
 

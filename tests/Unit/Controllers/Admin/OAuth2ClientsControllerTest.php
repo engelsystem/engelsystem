@@ -87,6 +87,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
     {
         $this->request = $this->request->withParsedBody([
             'name'          => 'Wiki',
+            'identifier'    => '',
             'redirect_uris' => " https://wiki.example.com/callback\n\nhttps://wiki.example.com/other \n",
             'grants'        => ['authorization_code', 'password'],
             'scopes'        => ['email', 'openid'],
@@ -137,6 +138,48 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
         $this->assertTrue($this->log->hasInfoThatContains('Saved OAuth2 client'));
     }
 
+    public function testSaveCustomIdentifier(): void
+    {
+        $data = [
+            'name'          => 'Wiki',
+            'identifier'    => 'wiki.example-40c3',
+            'redirect_uris' => 'https://wiki.example.com/callback',
+            'grants'        => ['authorization_code'],
+            'scopes'        => ['profile'],
+        ];
+        $this->response->expects($this->once())->method('redirectTo')->willReturn($this->response);
+        $controller = $this->createController();
+        $controller->save($this->request->withParsedBody($data));
+        $this->assertSame($data['identifier'], OAuth2Client::whereName('Wiki')->firstOrFail()->identifier);
+
+        $data['name'] = 'Another wiki';
+        try {
+            $controller->save($this->request->withParsedBody($data));
+            $this->fail('A duplicate client ID must be rejected');
+        } catch (ValidationException $e) {
+            $this->assertSame(['identifier' => ['validation.identifier.exists']], $e->getValidator()->getErrors());
+        }
+        $this->assertFalse(OAuth2Client::whereName('Another wiki')->exists());
+    }
+
+    public function testSaveInvalidIdentifier(): void
+    {
+        foreach ([' ', "wiki\n", str_repeat('a', 81)] as $identifier) {
+            try {
+                $this->createController()->save($this->request->withParsedBody([
+                    'name'          => 'Wiki',
+                    'identifier'    => $identifier,
+                    'redirect_uris' => 'https://wiki.example.com/callback',
+                    'grants'        => ['authorization_code'],
+                    'scopes'        => ['profile'],
+                ]));
+                $this->fail('An invalid client ID must be rejected');
+            } catch (ValidationException $e) {
+                $this->assertSame(['identifier' => ['validation.identifier.regex']], $e->getValidator()->getErrors());
+            }
+        }
+    }
+
     public function testSaveUpdate(): void
     {
         $this->client->angelTypes()->attach($this->angelType);
@@ -145,6 +188,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
         $this->request->attributes->set('client_id', $this->client->id);
         $this->request = $this->request->withParsedBody([
             'name'          => 'Renamed',
+            'identifier'    => 'replacement',
             'redirect_uris' => 'https://example.com/callback',
             'grants'        => ['authorization_code'],
             'scopes'        => ['profile'],

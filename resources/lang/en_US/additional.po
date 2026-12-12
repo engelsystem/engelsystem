@@ -974,6 +974,15 @@ msgstr "Your angel types"
 msgid "oauth2.scope.groups"
 msgstr "Your permission groups"
 
+msgid "oauth2.client.identifier.info"
+msgstr "Leave blank to generate a client ID automatically. You cannot change it later."
+
+msgid "validation.identifier.regex"
+msgstr "Use up to 80 printable ASCII characters without spaces for the client ID."
+
+msgid "validation.identifier.exists"
+msgstr "This client ID is already in use."
+
 msgid "oauth2.client.edit.success"
 msgstr "OAuth2 client saved successfully."
 
