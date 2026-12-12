@@ -929,6 +929,24 @@ msgstr "/metrics buckets"
 msgid "config.var_dump_server"
 msgstr "var_dump server"
 
+msgid "config.oauth2_server.enabled"
+msgstr "Enable OAuth2 server"
+
+msgid "config.oauth2_server.private_key"
+msgstr "OAuth2 private key file"
+
+msgid "config.oauth2_server.public_key"
+msgstr "OAuth2 public key file"
+
+msgid "config.oauth2_server.encryption_key"
+msgstr "OAuth2 encryption key"
+
+msgid "config.oauth2_server.access_token_ttl"
+msgstr "OAuth2 access token lifetime in seconds"
+
+msgid "config.oauth2_server.refresh_token_ttl"
+msgstr "OAuth2 refresh token lifetime in seconds"
+
 msgid "plugin.install.success"
 msgstr "Plugin installed successfully"
 
@@ -943,3 +961,39 @@ msgstr "Plugin enabled successfully"
 
 msgid "plugin.disable.success"
 msgstr "Plugin disabled successfully"
+
+msgid "oauth2.scope.profile"
+msgstr "Your nick and display name"
+
+msgid "oauth2.scope.email"
+msgstr "Your email address and whether it is confirmed"
+
+msgid "oauth2.scope.angeltypes"
+msgstr "Your angel types"
+
+msgid "oauth2.scope.groups"
+msgstr "Your permission groups"
+
+msgid "oauth2.client.identifier.info"
+msgstr "Leave blank to generate a client ID automatically. You cannot change it later."
+
+msgid "validation.identifier.regex"
+msgstr "Use up to 80 printable ASCII characters without spaces for the client ID."
+
+msgid "validation.identifier.exists"
+msgstr "This client ID is already in use."
+
+msgid "oauth2.client.edit.success"
+msgstr "OAuth2 client saved successfully."
+
+msgid "oauth2.client.delete.success"
+msgstr "OAuth2 client deleted successfully."
+
+msgid "oauth2.authorize.expired"
+msgstr "The authorization request expired, please try again."
+
+msgid "oauth2.authorize.invalid"
+msgstr "The authorization request is invalid. Please contact the operator of the application."
+
+msgid "settings.oauth2_applications.revoke.success"
+msgstr "Access revoked successfully."

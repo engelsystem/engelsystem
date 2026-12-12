@@ -843,3 +843,39 @@ msgstr "Plugin erfolgreich aktiviert"
 
 msgid "plugin.disable.success"
 msgstr "Plugin erfolgreich deaktiviert"
+
+msgid "oauth2.scope.profile"
+msgstr "Deinen Nick und Anzeigenamen"
+
+msgid "oauth2.scope.email"
+msgstr "Deine E-Mail-Adresse und ob sie bestätigt ist"
+
+msgid "oauth2.scope.angeltypes"
+msgstr "Deine Engeltypen"
+
+msgid "oauth2.scope.groups"
+msgstr "Deine Berechtigungsgruppen"
+
+msgid "oauth2.client.identifier.info"
+msgstr "Leer lassen, um die Client-ID automatisch zu erzeugen. Du kannst sie später nicht mehr ändern."
+
+msgid "validation.identifier.regex"
+msgstr "Verwende für die Client-ID höchstens 80 druckbare ASCII-Zeichen ohne Leerzeichen."
+
+msgid "validation.identifier.exists"
+msgstr "Diese Client-ID ist bereits vergeben."
+
+msgid "oauth2.client.edit.success"
+msgstr "Der OAuth2-Client wurde erfolgreich gespeichert."
+
+msgid "oauth2.client.delete.success"
+msgstr "Der OAuth2-Client wurde erfolgreich gelöscht."
+
+msgid "oauth2.authorize.expired"
+msgstr "Die Autorisierungsanfrage ist abgelaufen, bitte versuche es erneut."
+
+msgid "oauth2.authorize.invalid"
+msgstr "Die Autorisierungsanfrage ist ungültig. Bitte wende dich an die Betreibenden der Anwendung."
+
+msgid "settings.oauth2_applications.revoke.success"
+msgstr "Zugriff erfolgreich widerrufen."

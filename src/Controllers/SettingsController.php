@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Engelsystem\Controllers;
 
+use Carbon\Carbon;
 use Engelsystem\Config\Config;
 use Engelsystem\Config\GoodieType;
 use Engelsystem\Helpers\Authenticator;
@@ -14,7 +15,10 @@ use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
 use Engelsystem\Http\Response;
 use Engelsystem\Models\AngelType;
+use Engelsystem\Models\OAuth2AccessToken;
 use Engelsystem\Models\User\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Psr\Log\LoggerInterface;
 
 class SettingsController extends BaseController
@@ -390,6 +394,63 @@ class SettingsController extends BaseController
         return $this->redirect->to('/settings/sessions');
     }
 
+    public function oauth2Applications(): Response
+    {
+        if (!$this->config->get('oauth2_server.enabled')) {
+            throw new HttpNotFound();
+        }
+
+        $now = Carbon::now();
+        $applications = OAuth2AccessToken::with('client')
+            ->where('user_id', $this->auth->user()->id)
+            ->where('revoked', false)
+            ->where(function (Builder $query) use ($now): void {
+                $query->where('expires_at', '>', $now)
+                    ->orWhereHas('refreshTokens', function (Builder $query) use ($now): void {
+                        $query->where('revoked', false)
+                            ->where('expires_at', '>', $now);
+                    });
+            })
+            ->get()
+            ->groupBy('oauth2_client_id')
+            ->map(fn(Collection $tokens) => [
+                'client'        => $tokens->first()->client,
+                'scopes'        => $tokens->pluck('scopes')->flatten()->unique(),
+                'authorized_at' => $tokens->max('created_at'),
+            ]);
+
+        return $this->response->withView(
+            'pages/settings/oauth2-applications',
+            [
+                'settings_menu' => $this->settingsMenu(),
+                'applications' => $applications,
+            ]
+        );
+    }
+
+    public function oauth2ApplicationsRevoke(Request $request): Response
+    {
+        if (!$this->config->get('oauth2_server.enabled')) {
+            throw new HttpNotFound();
+        }
+
+        $data = $this->validate($request, [
+            'client_id' => 'required|int',
+        ]);
+
+        OAuth2AccessToken::query()
+            ->where('user_id', $this->auth->user()->id)
+            ->where('oauth2_client_id', $data['client_id'])
+            ->where('revoked', false)
+            ->get()
+            ->each(fn(OAuth2AccessToken $token) => $token->revoke());
+
+        $this->log->info('Revoked OAuth2 access of client {id}', ['id' => $data['client_id']]);
+        $this->addNotification('settings.oauth2_applications.revoke.success');
+
+        return $this->redirect->to('/settings/oauth2-applications');
+    }
+
     public function settingsMenu(): array
     {
         $menu = [
@@ -414,6 +475,13 @@ class SettingsController extends BaseController
         }
 
         $menu[url('/settings/sessions')] = 'settings.sessions';
+
+        if (config('oauth2_server.enabled')) {
+            $menu[url('/settings/oauth2-applications')] = [
+                'title' => 'settings.oauth2_applications',
+                'icon' => 'box-arrow-in-right',
+            ];
+        }
 
         if (!empty(config('oauth'))) {
             $menu[url('/settings/oauth')] = ['title' => 'settings.oauth', 'hidden' => $this->checkOauthHidden()];

@@ -28,6 +28,8 @@ class ApiRouteHandler implements MiddlewareInterface
             '/health',
             '/ical',
             '/metrics',
+            '/oauth2/token',
+            '/oauth2/userinfo',
             '/shifts-json-export',
         ]
     ) {

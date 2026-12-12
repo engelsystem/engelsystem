@@ -1017,6 +1017,12 @@ msgstr "Yes"
 msgid "general.no"
 msgstr "No"
 
+msgid "general.approve"
+msgstr "Approve"
+
+msgid "general.deny"
+msgstr "Deny"
+
 msgid "general.user"
 msgstr "User"
 
@@ -1330,3 +1336,116 @@ msgstr "Enable plugin"
 
 msgid "plugin.disable"
 msgstr "Disable plugin"
+
+msgid "oauth2.clients"
+msgstr "OAuth2 clients"
+
+msgid "oauth2.clients.none"
+msgstr "No OAuth2 clients yet."
+
+msgid "oauth2.client.add"
+msgstr "Add OAuth2 client"
+
+msgid "oauth2.client.edit"
+msgstr "Edit OAuth2 client"
+
+msgid "oauth2.client.delete.title"
+msgstr "Delete OAuth2 client \"%s\""
+
+msgid "oauth2.client.identifier"
+msgstr "Client ID"
+
+msgid "oauth2.client.endpoints"
+msgstr "OAuth2 endpoints"
+
+msgid "oauth2.client.endpoint.authorize"
+msgstr "Authorization URL"
+
+msgid "oauth2.client.endpoint.token"
+msgstr "Token URL"
+
+msgid "oauth2.client.endpoint.userinfo"
+msgstr "UserInfo URL"
+
+msgid "oauth2.client.secret"
+msgstr "Client secret"
+
+msgid "oauth2.client.secret.info"
+msgstr "Copy the client secret now, it will not be shown again."
+
+msgid "oauth2.client.regenerate_secret"
+msgstr "Generate a new client secret"
+
+msgid "oauth2.client.redirect_uris"
+msgstr "Redirect URIs"
+
+msgid "oauth2.client.redirect_uris.info"
+msgstr "One URI per line"
+
+msgid "oauth2.client.confidential"
+msgstr "Confidential client"
+
+msgid "oauth2.client.confidential.info"
+msgstr "Confidential clients authenticate with a client secret. Public clients, like mobile apps, use PKCE instead."
+
+msgid "oauth2.client.active"
+msgstr "Active"
+
+msgid "oauth2.client.scopes"
+msgstr "Scopes"
+
+msgid "oauth2.client.scopes.info"
+msgstr "Leave this empty to share only the user ID (sub) with the application."
+
+msgid "oauth2.client.grants"
+msgstr "Grant types"
+
+msgid "oauth2.client.angel_types"
+msgstr "Angel types"
+
+msgid "oauth2.client.angel_types.info"
+msgstr ""
+"Only members of the selected angel types can use the client. Restricted angel types require a confirmed "
+"membership. Leave empty to allow all users."
+
+msgid "oauth2.client.all_users"
+msgstr "All users"
+
+msgid "oauth2.scope.identifier_only"
+msgstr "Only your user ID"
+
+msgid "oauth2.scope.profile.full_name"
+msgstr "Your first and last name"
+
+msgid "oauth2.scope.profile.pronoun"
+msgstr "Your pronoun"
+
+msgid "oauth2.authorize.title"
+msgstr "Authorize application"
+
+msgid "oauth2.authorize.text"
+msgstr "If you approve, \"%s\" will have access to:"
+
+msgid "oauth2.authorize.info"
+msgstr "You can revoke access in your settings at any time."
+
+msgid "settings.oauth2_applications"
+msgstr "Applications"
+
+msgid "settings.oauth2_applications.info"
+msgstr "These applications can access your account."
+
+msgid "settings.oauth2_applications.none"
+msgstr "No application can access your account."
+
+msgid "settings.oauth2_applications.scopes"
+msgstr "Access to"
+
+msgid "settings.oauth2_applications.authorized_at"
+msgstr "Authorized at"
+
+msgid "settings.oauth2_applications.revoke"
+msgstr "Revoke"
+
+msgid "settings.oauth2_applications.revoke.title"
+msgstr "Revoke access of \"%s\""
