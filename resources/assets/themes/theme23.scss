@@ -86,9 +86,9 @@ $gray-dark: mix($p-black, $p-forest, 70%);
 $gray-light: $p-sage;
 $gray-lighter: $p-paper;
 
-$primary: $p-green;
-$secondary: $p-forest;
-$success: $p-sage;
+$primary: $p-periwinkle;
+$secondary: $p-sand;
+$success: $p-green;
 $info: $p-teal;
 $warning: $p-amber;
 $danger: $p-rose;
@@ -100,10 +100,11 @@ $text-muted: $p-sage;
 $body-bg: $p-black;
 $body-color: $p-paper;
 $text-color: $p-paper;
-$link-color: $p-green;
-$link-hover-color: lighten($p-green, 12%);
+$link-color: $p-teal;
+$link-hover-color: $p-amber;
 
 $border-color: $p-forest;
+$border-radius-base: 0;
 $border-radius: 0;
 $border-radius-sm: 0;
 $border-radius-lg: 0;
@@ -120,6 +121,10 @@ $btn-link-disabled-color: $gray-light;
 //== Badges
 
 $badge-color: $p-black;
+
+.card-footer .badge {
+  vertical-align: 0.1em;
+}
 
 .badge.bg-light {
   color: $p-black !important;
@@ -151,11 +156,13 @@ $navbar-dark-brand-color: $p-green;
 //== Forms
 
 $input-bg: $p-black;
-$input-bg-disabled: $p-forest;
+$input-disabled-color: $p-sage;
+$form-select-disabled-color: $input-disabled-color;
 $input-border-color: $p-sage;
 $input-color: $text-color;
 $input-group-addon-bg: $gray-dark;
 
+$form-check-input-border-radius: 0;
 $form-check-input-checked-color: $p-black;
 $form-switch-color: $text-color;
 $form-switch-checked-color: $p-black;
@@ -174,7 +181,8 @@ code {
 $nav-pills-link-active-color: $p-black;
 $nav-tabs-link-active-color: $p-black;
 
-$card-cap-color: $p-black;
+$card-cap-color: $p-paper;
+$card-cap-bg: transparent;
 
 $headings-color: $p-green;
 $headings-small-color: $text-color;
@@ -201,32 +209,56 @@ html {
   outline-offset: 2px;
 }
 
-// Square corners everywhere
-* {
-  border-radius: 0 !important;
+@media (min-width: 1200px) {
+  body {
+    isolation: isolate;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    right: -1rem;
+    bottom: 3rem;
+    width: 7rem;
+    height: 6rem;
+    background: url('theme23/cat.svg') no-repeat center / contain;
+    transform: rotate(-20deg);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+}
+
+p.text-dark {
+  color: $p-sage !important;
 }
 
 h1,
-h2,
-h3,
-h4,
-h5,
-h6,
 .h1,
+h2,
 .h2,
-.h3,
-.h4,
-.h5,
-.h6,
 .navbar-brand {
   font-synthesis: none;
 }
 
 h1,
-.h1,
+.h1 {
+  font-size: 3 * $jersey-step;
+  flex-wrap: wrap;
+
+  small {
+    font-size: 2 * $jersey-step;
+  }
+}
+
 h2,
 .h2 {
   font-size: 2 * $jersey-step;
+  color: $p-pink;
+
+  small {
+    font-size: $jersey-step;
+  }
 }
 
 h3,
@@ -237,7 +269,33 @@ h5,
 .h5,
 h6,
 .h6 {
-  font-size: $jersey-step;
+  font-family: $font-family-sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h3,
+.h3 {
+  font-size: 1.625rem;
+  color: $p-amber;
+}
+
+h4,
+.h4 {
+  font-size: 1.375rem;
+  color: $p-lilac;
+}
+
+h5,
+.h5 {
+  font-size: 1.125rem;
+  color: $p-paper;
+}
+
+h6,
+.h6 {
+  font-size: 1rem;
+  color: $p-sage;
 }
 
 .alert a {
@@ -279,25 +337,42 @@ h6,
 }
 
 .card-header {
-  border-bottom: 2px solid $p-green;
+  border-bottom-width: 2px;
+  border-bottom-color: inherit;
   color: $p-paper;
+}
 
-  &.bg-primary,
-  &.bg-success,
-  &.bg-info,
-  &.bg-warning,
-  &.bg-danger,
-  &.bg-light {
+// Shift and news cards put the background on the card, other cards on the header.
+@each $type in primary, secondary, success, info, warning, danger, light {
+  .card.bg-#{$type} {
+    border-color: var(--bs-#{$type});
+  }
+
+  .card.bg-#{$type} > .card-header,
+  .card-header.bg-#{$type} {
     color: $p-black !important;
   }
 }
 
 .bg-info .nav-link,
-.bg-warning .card-header,
-.card.bg-primary .card-header a,
-.card.bg-info .card-header a,
-.card.bg-warning .card-header a {
+.shift .card-header .text-white {
   color: $p-black !important;
+}
+
+.shift .card-header {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-color: currentColor !important;
+  }
+
+  .bi::before {
+    display: block;
+  }
 }
 
 .btn {
