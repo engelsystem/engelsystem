@@ -1,0 +1,397 @@
+// 40C3 "Model Citizens"
+
+@import 'dark';
+
+// Styleguide
+
+@font-face {
+  font-family: 'Jersey 10';
+  font-display: swap;
+  src: url('theme23/jersey-10-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Jersey 10';
+  font-display: swap;
+  src: url('theme23/jersey-10-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxanium';
+  font-display: swap;
+  src: url('theme23/oxanium-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Oxanium';
+  font-display: swap;
+  src: url('theme23/oxanium-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxanium';
+  font-display: swap;
+  font-weight: 700;
+  src: url('theme23/oxanium-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Oxanium';
+  font-display: swap;
+  font-weight: 700;
+  src: url('theme23/oxanium-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+// Typography
+
+$font-family-sans-serif: 'Oxanium', ui-sans-serif, system-ui, sans-serif;
+$headings-font-family: 'Jersey 10', $font-family-sans-serif;
+$headings-font-weight: 400;
+$font-size-base: 0.95rem;
+
+// Jersey 10 uses 75-unit pixels in a 1400-unit em. At the default root size this step maps one to one CSS pixel.
+$jersey-step: calc(1rem * 1400 / 75 / 16);
+
+//== Palette (tokens 0 to 11, A and B)
+
+$p-green: #75b54b;
+$p-teal: #13aea3;
+$p-periwinkle: #999fcd;
+$p-lilac: #b78fbf;
+$p-pink: #eb5d9d;
+$p-rose: #eb6f83;
+$p-orange: #f28931;
+$p-amber: #fab93e;
+$p-sage: #7eae83;
+$p-forest: #3b5831;
+$p-sand: #b69d93;
+$p-brown: #584744;
+$p-paper: #dfeed5;
+$p-black: #031202;
+
+$gray-darker: $p-black;
+$gray-dark: mix($p-black, $p-forest, 70%);
+$gray-light: $p-sage;
+$gray-lighter: $p-paper;
+
+$primary: $p-periwinkle;
+$secondary: $p-sand;
+$success: $p-green;
+$info: $p-teal;
+$warning: $p-amber;
+$danger: $p-rose;
+
+$text-muted: $p-sage;
+
+//== Scaffolding
+
+$body-bg: $p-black;
+$body-color: $p-paper;
+$text-color: $p-paper;
+$link-color: $p-teal;
+$link-hover-color: $p-amber;
+
+$border-color: $p-forest;
+$border-radius-base: 0;
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+$border-radius-xl: 0;
+$border-radius-xxl: 0;
+$border-radius-pill: 0;
+
+//== Buttons
+
+$btn-color: $p-black;
+$btn-hover-color: $p-black;
+$btn-link-disabled-color: $gray-light;
+
+//== Badges
+
+$badge-color: $p-black;
+
+.card-footer .badge {
+  vertical-align: 0.1em;
+}
+
+.badge.bg-light {
+  color: $p-black !important;
+}
+
+.badge.bg-dark {
+  color: $text-muted;
+}
+
+//== Dropdown
+
+$dropdown-bg: $p-black;
+$dropdown-border-color: $p-green;
+$dropdown-link-active-bg: $p-green;
+$dropdown-link-active-color: $p-black;
+$dropdown-link-hover-bg: $p-forest;
+$dropdown-link-hover-color: $p-paper;
+
+$component-active-bg: $p-green;
+
+//== Navbar
+
+$navbar-bg: $p-black;
+$navbar-dark-color: $text-color;
+$navbar-dark-active-color: $p-green;
+$navbar-dark-hover-color: $p-green;
+$navbar-dark-brand-color: $p-green;
+
+//== Forms
+
+$input-bg: $p-black;
+$input-disabled-color: $p-sage;
+$form-select-disabled-color: $input-disabled-color;
+$input-border-color: $p-sage;
+$input-color: $text-color;
+$input-group-addon-bg: $gray-dark;
+
+$form-check-input-border-radius: 0;
+$form-check-input-checked-color: $p-black;
+$form-switch-color: $text-color;
+$form-switch-checked-color: $p-black;
+
+//== Alerts
+
+$alert-bg-scale: 100%;
+$alert-border-scale: 0%;
+$alert-color-scale: 0%;
+
+code {
+  background-color: $gray-dark;
+  color: $p-amber;
+}
+
+$nav-pills-link-active-color: $p-black;
+$nav-tabs-link-active-color: $p-black;
+
+$card-cap-color: $p-paper;
+$card-cap-bg: transparent;
+
+$headings-color: $p-green;
+$headings-small-color: $text-color;
+
+$progress-bar-color: $p-black;
+
+// dark
+@import 'cyborg_variables';
+@import 'cyborg_styles';
+
+// Overrides
+
+html {
+  background-color: $p-black;
+}
+
+::selection {
+  background-color: $p-green;
+  color: $p-black;
+}
+
+:focus-visible {
+  outline: 2px solid $p-green;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1200px) {
+  body {
+    isolation: isolate;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    right: -1rem;
+    bottom: 3rem;
+    width: 7rem;
+    height: 6rem;
+    background: url('theme23/cat.svg') no-repeat center / contain;
+    transform: rotate(-20deg);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+}
+
+p.text-dark {
+  color: $p-sage !important;
+}
+
+h1,
+.h1,
+h2,
+.h2,
+.navbar-brand {
+  font-synthesis: none;
+}
+
+h1,
+.h1 {
+  font-size: 3 * $jersey-step;
+  flex-wrap: wrap;
+
+  small {
+    font-size: 2 * $jersey-step;
+  }
+}
+
+h2,
+.h2 {
+  font-size: 2 * $jersey-step;
+  color: $p-pink;
+
+  small {
+    font-size: $jersey-step;
+  }
+}
+
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5,
+h6,
+.h6 {
+  font-family: $font-family-sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h3,
+.h3 {
+  font-size: 1.625rem;
+  color: $p-amber;
+}
+
+h4,
+.h4 {
+  font-size: 1.375rem;
+  color: $p-lilac;
+}
+
+h5,
+.h5 {
+  font-size: 1.125rem;
+  color: $p-paper;
+}
+
+h6,
+.h6 {
+  font-size: 1rem;
+  color: $p-sage;
+}
+
+.alert a {
+  color: $p-black;
+  text-decoration: underline;
+}
+
+.navbar {
+  background-color: $navbar-bg;
+  border-bottom: 2px solid $p-green;
+}
+
+.navbar .icon-icon_angel {
+  background-color: $navbar-dark-brand-color;
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: $headings-font-family;
+  font-size: 2 * $jersey-step;
+  font-weight: 400;
+  line-height: 1;
+
+  .icon-icon_angel {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.card,
+.list-group-item {
+  border-width: 2px;
+}
+
+.card {
+  border-color: $p-green;
+}
+
+.card-header {
+  border-bottom-width: 2px;
+  border-bottom-color: inherit;
+  color: $p-paper;
+}
+
+// Shift and news cards put the background on the card, other cards on the header.
+@each $type in primary, secondary, success, info, warning, danger, light {
+  .card.bg-#{$type} {
+    border-color: var(--bs-#{$type});
+  }
+
+  .card.bg-#{$type} > .card-header,
+  .card-header.bg-#{$type} {
+    color: $p-black !important;
+  }
+}
+
+.bg-info .nav-link,
+.shift .card-header .text-white {
+  color: $p-black !important;
+}
+
+.shift .card-header {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-color: currentColor !important;
+  }
+
+  .bi::before {
+    display: block;
+  }
+}
+
+.btn {
+  border-width: 2px;
+  font-synthesis: none;
+}
+
+small {
+  font-weight: 400;
+}
+
+.progress-bar-danger {
+  background-color: $danger;
+}
+
+.progress-bar-warning {
+  background-color: $warning;
+}
+
+.#{$choices-selector}__list--multiple .#{$choices-selector}__item {
+  color: $p-black;
+}
