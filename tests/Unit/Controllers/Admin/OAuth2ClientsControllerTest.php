@@ -191,7 +191,6 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
             'identifier'    => 'replacement',
             'redirect_uris' => 'https://example.com/callback',
             'grants'        => ['authorization_code'],
-            'scopes'        => ['profile'],
             'confidential'  => '1',
         ]);
         $this->response->expects($this->once())
@@ -203,6 +202,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
 
         $this->client->refresh();
         $this->assertEquals('Renamed', $this->client->name);
+        $this->assertSame([], $this->client->scopes);
         $this->assertEquals($identifier, $this->client->identifier);
         $this->assertEquals($secret, $this->client->secret);
         $this->assertFalse($this->client->active);

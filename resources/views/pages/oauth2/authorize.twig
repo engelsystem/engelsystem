@@ -2,40 +2,56 @@
 {% import 'macros/base.twig' as m %}
 {% import 'macros/form.twig' as f %}
 
+{% macro permission(label) %}
+    {% import 'macros/base.twig' as m %}
+    <li class="list-group-item">{{ m.icon('check-circle') }} {{ label }}</li>
+{% endmacro %}
+
 {% block title %}{{ __('oauth2.authorize.title') }}{% endblock %}
 
 {% block content %}
-    <div class="row mt-5 mb-5">
-        <div class="col-md-6 offset-md-3 col-lg-4 offset-lg-4">
-            <div class="card {{ m.type_bg_class() }}">
-                <div class="card-body">
-                    <h2 class="card-title">{{ block('title') }}</h2>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card mt-5 {{ m.type_bg_class() }}">
+                    <div class="card-header">
+                        <h1 class="h4 mb-0">{{ block('title') }}</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead">{{ __('oauth2.authorize.text', [client.name]) }}</p>
 
-                    <p>{{ __('oauth2.authorize.text', [client.name]) }}</p>
-
-                    {% if scopes is not empty %}
-                        <ul>
+                        <ul class="list-group mb-4">
                             {% for scope in scopes %}
-                                <li>{{ __('oauth2.scope.' ~ scope.identifier) }}</li>
+                                {{ _self.permission(__('oauth2.scope.' ~ scope.identifier)) }}
                                 {% if scope.identifier == 'profile' and config('display_full_name') %}
-                                    <li>{{ __('oauth2.scope.profile.full_name') }}</li>
+                                    {{ _self.permission(__('oauth2.scope.profile.full_name')) }}
                                 {% endif %}
                                 {% if scope.identifier == 'profile' and config('enable_pronoun') %}
-                                    <li>{{ __('oauth2.scope.profile.pronoun') }}</li>
+                                    {{ _self.permission(__('oauth2.scope.profile.pronoun')) }}
                                 {% endif %}
+                            {% else %}
+                                {{ _self.permission(__('oauth2.scope.identifier_only')) }}
                             {% endfor %}
                         </ul>
-                    {% endif %}
 
-                    <form action="" enctype="multipart/form-data" method="post">
-                        {{ csrf() }}
-                        {{ f.hidden('request_id', request_id) }}
-
-                        {{ f.submit(__('general.approve'), {'name': 'approve', 'icon_left': 'check-lg'}) }}
-                        {{ f.button(__('general.deny'), {'type': 'submit', 'name': 'deny', 'class': 'ms-2'}) }}
-                    </form>
-
-                    <p class="text-muted small mt-3 mb-0">{{ __('oauth2.authorize.info') }}</p>
+                        <form method="post" class="d-grid gap-2">
+                            {{ csrf() }}
+                            {{ f.hidden('request_id', request_id) }}
+                            {{ f.submit(__('general.approve'), {
+                                'name': 'approve',
+                                'icon_left': 'check-lg',
+                                'size': 'lg',
+                            }) }}
+                            {{ f.submit(__('general.deny'), {
+                                'name': 'deny',
+                                'icon_left': 'x-lg',
+                                'btn_type': 'outline-secondary',
+                            }) }}
+                        </form>
+                    </div>
+                    <div class="card-footer text-muted small">
+                        {{ __('oauth2.authorize.info') }}
+                    </div>
                 </div>
             </div>
         </div>

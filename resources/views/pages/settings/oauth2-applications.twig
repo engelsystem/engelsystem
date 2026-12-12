@@ -33,6 +33,8 @@
                                     {% if scope == 'profile' and config('enable_pronoun') %}
                                         <span class="badge bg-secondary">{{ __('oauth2.scope.profile.pronoun') }}</span>
                                     {% endif %}
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ __('oauth2.scope.identifier_only') }}</span>
                                 {% endfor %}
                             </td>
                             <td>{{ application.authorized_at.format(__('general.datetime')) }}</td>

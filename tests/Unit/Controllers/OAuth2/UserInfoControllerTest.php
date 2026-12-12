@@ -30,6 +30,15 @@ class UserInfoControllerTest extends ControllerTestCase
 
     protected User $user;
 
+    public function testUserinfoWithoutAllowedScopes(): void
+    {
+        $this->client->update(['scopes' => []]);
+        foreach ([[], ['profile', 'email']] as $requestedScopes) {
+            $token = $this->issueTokens($this->client, $this->user, $requestedScopes)['access_token'];
+            $this->assertSame(['sub' => (string) $this->user->id], $this->userinfo($token));
+        }
+    }
+
     public function testUserinfoProfile(): void
     {
         $token = $this->issueTokens($this->client, $this->user)['access_token'];

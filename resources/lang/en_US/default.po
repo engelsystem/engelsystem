@@ -1394,6 +1394,9 @@ msgstr "Active"
 msgid "oauth2.client.scopes"
 msgstr "Scopes"
 
+msgid "oauth2.client.scopes.info"
+msgstr "Leave this empty to share only the user ID (sub) with the application."
+
 msgid "oauth2.client.grants"
 msgstr "Grant types"
 
@@ -1408,6 +1411,9 @@ msgstr ""
 msgid "oauth2.client.all_users"
 msgstr "All users"
 
+msgid "oauth2.scope.identifier_only"
+msgstr "Only your user ID"
+
 msgid "oauth2.scope.profile.full_name"
 msgstr "Your first and last name"
 
@@ -1418,10 +1424,10 @@ msgid "oauth2.authorize.title"
 msgstr "Authorize application"
 
 msgid "oauth2.authorize.text"
-msgstr "\"%s\" wants to access your account and will be able to see:"
+msgstr "If you approve, \"%s\" will have access to:"
 
 msgid "oauth2.authorize.info"
-msgstr "You can revoke the access in your settings at any time."
+msgstr "You can revoke access in your settings at any time."
 
 msgid "settings.oauth2_applications"
 msgstr "Applications"

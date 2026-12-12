@@ -2330,6 +2330,9 @@ msgstr "Aktiv"
 msgid "oauth2.client.scopes"
 msgstr "Scopes"
 
+msgid "oauth2.client.scopes.info"
+msgstr "Lass die Auswahl leer, damit die Anwendung nur die Benutzer-ID (sub) erhält."
+
 msgid "oauth2.client.grants"
 msgstr "Grant-Typen"
 
@@ -2344,6 +2347,9 @@ msgstr ""
 msgid "oauth2.client.all_users"
 msgstr "Alle Benutzenden"
 
+msgid "oauth2.scope.identifier_only"
+msgstr "Nur deine Benutzer-ID"
+
 msgid "oauth2.scope.profile.full_name"
 msgstr "Deinen Vor- und Nachnamen"
 
@@ -2354,7 +2360,7 @@ msgid "oauth2.authorize.title"
 msgstr "Anwendung autorisieren"
 
 msgid "oauth2.authorize.text"
-msgstr "\"%s\" möchte auf dein Konto zugreifen und erhält dabei:"
+msgstr "Wenn du zustimmst, erhält \"%s\" Zugriff auf:"
 
 msgid "oauth2.authorize.info"
 msgstr "Du kannst den Zugriff jederzeit in deinen Einstellungen widerrufen."

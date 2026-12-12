@@ -73,7 +73,7 @@ class OAuth2ClientsController extends BaseController
             'identifier'        => 'optional|regex:/^[\x21-\x7e]{1,80}$/D',
             'redirect_uris'     => 'required',
             'grants'            => 'required',
-            'scopes'            => 'required',
+            'scopes'            => 'optional',
             'angel_types'       => 'optional',
             'confidential'      => 'optional|checked',
             'active'            => 'optional|checked',

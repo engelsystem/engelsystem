@@ -64,8 +64,7 @@
                 <div class="col-lg-6">
                     {{ f.select('scopes', __('oauth2.client.scopes'), scopes, {
                         'multiple': true,
-                        'required': true,
-                        'required_icon': true,
+                        'info': __('oauth2.client.scopes.info'),
                         'translate': true,
                         'selected': client ? client.scopes : [],
                     }) }}
