@@ -50,7 +50,10 @@ class OAuth2ClientsController extends BaseController
     {
         $clientId = $request->getAttribute('client_id'); // optional
 
-        return $this->showEdit($this->client->find($clientId));
+        $client = $clientId ? $this->client->findOrFail($clientId) : null;
+        $secret = $client ? session()->remove('oauth2_client_secret.' . $client->id) : null;
+
+        return $this->showEdit($client, $secret);
     }
 
     public function save(Request $request): Response
@@ -58,7 +61,7 @@ class OAuth2ClientsController extends BaseController
         $clientId = $request->getAttribute('client_id'); // optional
 
         /** @var OAuth2Client $client */
-        $client = $this->client->findOrNew($clientId);
+        $client = $clientId ? $this->client->findOrFail($clientId) : $this->client->newInstance();
 
         if ($request->request->has('delete')) {
             return $this->delete($client);
@@ -105,10 +108,10 @@ class OAuth2ClientsController extends BaseController
         $this->addNotification('oauth2.client.edit.success');
 
         if ($secret) {
-            return $this->showEdit($client, $secret);
+            session()->set('oauth2_client_secret.' . $client->id, $secret);
         }
 
-        return $this->redirect->to('/admin/oauth2-clients');
+        return $this->redirect->to('/admin/oauth2-clients/edit/' . $client->id);
     }
 
     protected function delete(OAuth2Client $client): Response

@@ -95,18 +95,34 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
             'active'        => '1',
         ]);
         $this->response->expects($this->once())
-            ->method('withView')
-            ->willReturnCallback(function ($view, $data) {
-                $this->assertEquals('admin/oauth2-clients/edit', $view);
-                $this->assertTrue(password_verify($data['secret'], $data['client']->secret));
+            ->method('redirectTo')
+            ->willReturnCallback(function ($url) {
+                $id = OAuth2Client::whereName('Wiki')->firstOrFail()->id;
+                $this->assertSame('http://localhost/admin/oauth2-clients/edit/' . $id, $url);
 
                 return $this->response;
             });
 
-        $this->createController()->save($this->request);
+        $controller = $this->createController();
+        $controller->save($this->request);
 
         /** @var OAuth2Client $client */
         $client = OAuth2Client::whereName('Wiki')->first();
+        $this->request->attributes->set('client_id', $client->id);
+        $secrets = [];
+        $this->response->expects($this->exactly(2))
+            ->method('withView')
+            ->willReturnCallback(function ($view, $data) use (&$secrets) {
+                $this->assertSame('admin/oauth2-clients/edit', $view);
+                $secrets[] = $data['secret'];
+
+                return $this->response;
+            });
+        $controller->edit($this->request);
+        $controller->edit($this->request);
+        $this->assertTrue(password_verify($secrets[0], $client->secret));
+        $this->assertNull($secrets[1]);
+
         $this->assertEquals(40, strlen($client->identifier));
         $this->assertEquals(
             ['https://wiki.example.com/callback', 'https://wiki.example.com/other'],
@@ -136,7 +152,7 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
         ]);
         $this->response->expects($this->once())
             ->method('redirectTo')
-            ->with('http://localhost/admin/oauth2-clients')
+            ->with('http://localhost/admin/oauth2-clients/edit/' . $this->client->id)
             ->willReturn($this->response);
 
         $this->createController()->save($this->request);
@@ -162,16 +178,16 @@ class OAuth2ClientsControllerTest extends ControllerTestCase
             'regenerate_secret' => '1',
         ]);
         $this->response->expects($this->once())
-            ->method('withView')
-            ->willReturnCallback(function ($view, $data) {
-                $this->assertNotEmpty($data['secret']);
-
-                return $this->response;
-            });
+            ->method('redirectTo')
+            ->with('http://localhost/admin/oauth2-clients/edit/' . $this->client->id)
+            ->willReturn($this->response);
 
         $this->createController()->save($this->request);
 
-        $this->assertNotEquals($secret, $this->client->fresh()->secret);
+        $this->client->refresh();
+        $this->assertNotEquals($secret, $this->client->secret);
+        $generated = $this->session->get('oauth2_client_secret.' . $this->client->id);
+        $this->assertTrue(password_verify($generated, $this->client->secret));
     }
 
     public function testSavePublicClient(): void
