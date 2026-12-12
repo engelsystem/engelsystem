@@ -32,12 +32,12 @@
                         'max_length': 255,
                     }) }}
 
-                    {% if client and client.id %}
-                        {{ f.input('identifier', __('oauth2.client.identifier'), {
-                            'value': client.identifier,
-                            'readonly': true,
-                        }) }}
-                    {% endif %}
+                    {{ f.input('identifier', __('oauth2.client.identifier'), {
+                        'value': client ? client.identifier : '',
+                        'readonly': client is not null,
+                        'max_length': 80,
+                        'form_text': client ? '' : 'oauth2.client.identifier.info',
+                    }) }}
 
                     {{ f.textarea('redirect_uris', __('oauth2.client.redirect_uris'), {
                         'required': true,
@@ -94,5 +94,15 @@
                 }) }}
             {% endif %}
         </form>
+
+        <h2 class="mt-4">{{ __('oauth2.client.endpoints') }}</h2>
+        <dl class="row">
+            <dt class="col-md-3">{{ __('oauth2.client.endpoint.authorize') }}</dt>
+            <dd class="col-md-9"><code class="user-select-all text-break">{{ url('/oauth2/authorize') }}</code></dd>
+            <dt class="col-md-3">{{ __('oauth2.client.endpoint.token') }}</dt>
+            <dd class="col-md-9"><code class="user-select-all text-break">{{ url('/oauth2/token') }}</code></dd>
+            <dt class="col-md-3">{{ __('oauth2.client.endpoint.userinfo') }}</dt>
+            <dd class="col-md-9"><code class="user-select-all text-break">{{ url('/oauth2/userinfo') }}</code></dd>
+        </dl>
     </div>
 {% endblock %}

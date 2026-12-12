@@ -856,6 +856,15 @@ msgstr "Deine Engeltypen"
 msgid "oauth2.scope.groups"
 msgstr "Deine Berechtigungsgruppen"
 
+msgid "oauth2.client.identifier.info"
+msgstr "Leer lassen, um die Client-ID automatisch zu erzeugen. Du kannst sie später nicht mehr ändern."
+
+msgid "validation.identifier.regex"
+msgstr "Verwende für die Client-ID höchstens 80 druckbare ASCII-Zeichen ohne Leerzeichen."
+
+msgid "validation.identifier.exists"
+msgstr "Diese Client-ID ist bereits vergeben."
+
 msgid "oauth2.client.edit.success"
 msgstr "Der OAuth2-Client wurde erfolgreich gespeichert."
 

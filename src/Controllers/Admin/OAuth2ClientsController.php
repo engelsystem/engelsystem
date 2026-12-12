@@ -7,6 +7,7 @@ namespace Engelsystem\Controllers\Admin;
 use Engelsystem\Controllers\BaseController;
 use Engelsystem\Controllers\HasUserNotifications;
 use Engelsystem\Controllers\OAuth2\ChecksOAuth2ServerEnabled;
+use Engelsystem\Http\Exceptions\ValidationException;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
 use Engelsystem\Http\Response;
@@ -69,6 +70,7 @@ class OAuth2ClientsController extends BaseController
 
         $data = $this->validate($request, [
             'name'              => 'required|length:0:255',
+            'identifier'        => 'optional|regex:/^[\x21-\x7e]{1,80}$/D',
             'redirect_uris'     => 'required',
             'grants'            => 'required',
             'scopes'            => 'required',
@@ -77,6 +79,15 @@ class OAuth2ClientsController extends BaseController
             'active'            => 'optional|checked',
             'regenerate_secret' => 'optional|checked',
         ]);
+
+        if (!$client->exists) {
+            $client->identifier = $data['identifier'] ?? Str::random(40);
+            if (OAuth2Client::whereIdentifier($client->identifier)->exists()) {
+                throw new ValidationException($this->validator->addErrors([
+                    'identifier' => ['validation.identifier.exists'],
+                ]));
+            }
+        }
 
         $client->name = $data['name'];
         $client->redirect_uris = Str::of($data['redirect_uris'])
@@ -89,7 +100,6 @@ class OAuth2ClientsController extends BaseController
         $client->scopes = array_values(array_intersect(ScopeRepository::SCOPES, (array) $data['scopes']));
         $client->confidential = (bool) $data['confidential'];
         $client->active = (bool) $data['active'];
-        $client->identifier ??= Str::random(40);
 
         $secret = null;
         if (!$client->confidential) {
