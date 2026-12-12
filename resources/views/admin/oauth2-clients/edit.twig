@@ -14,8 +14,10 @@
         {% include 'layouts/parts/messages.twig' %}
 
         {% if secret %}
-            {{ m.alert(__('oauth2.client.secret.info'), 'warning') }}
-            {{ f.input('secret', __('oauth2.client.secret'), {'value': secret, 'readonly': true}) }}
+            <div class="alert alert-warning" role="alert">
+                <p>{{ __('oauth2.client.secret.info') }}</p>
+                {{ f.input('secret', __('oauth2.client.secret'), {'value': secret, 'readonly': true}) }}
+            </div>
         {% endif %}
 
         <form action="" enctype="multipart/form-data" method="post">
