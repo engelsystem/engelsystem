@@ -13,6 +13,8 @@ use Engelsystem\Models\Message;
 use Engelsystem\Models\News;
 use Engelsystem\Models\NewsComment;
 use Engelsystem\Models\OAuth;
+use Engelsystem\Models\OAuth2AccessToken;
+use Engelsystem\Models\OAuth2AuthCode;
 use Engelsystem\Models\Privilege;
 use Engelsystem\Models\Question;
 use Engelsystem\Models\Session;
@@ -51,6 +53,8 @@ use Illuminate\Support\Collection as SupportCollection;
  * @property-read Collection|News[]             $news
  * @property-read Collection|NewsComment[]      $newsComments
  * @property-read Collection|OAuth[]            $oauth
+ * @property-read Collection|OAuth2AccessToken[] $oauth2AccessTokens
+ * @property-read Collection|OAuth2AuthCode[]   $oauth2AuthCodes
  * @property-read SupportCollection|Privilege[] $privileges
  * @property-read Collection|AngelType[]        $userAngelTypes
  * @property-read UserAngelType                 $pivot
@@ -231,6 +235,16 @@ class User extends BaseModel
     public function oauth(): HasMany
     {
         return $this->hasMany(OAuth::class);
+    }
+
+    public function oauth2AccessTokens(): HasMany
+    {
+        return $this->hasMany(OAuth2AccessToken::class);
+    }
+
+    public function oauth2AuthCodes(): HasMany
+    {
+        return $this->hasMany(OAuth2AuthCode::class);
     }
 
     public function shiftEntries(): HasMany

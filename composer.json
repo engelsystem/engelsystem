@@ -59,6 +59,7 @@
     "vlucas/phpdotenv": "^5.6"
   },
   "require-dev": {
+    "ext-openssl": "*",
     "fakerphp/faker": "^1.24",
     "fig/log-test": "^1.2",
     "filp/whoops": "^2.18",

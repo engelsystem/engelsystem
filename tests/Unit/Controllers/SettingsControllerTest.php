@@ -999,7 +999,9 @@ class SettingsControllerTest extends ControllerTestCase
         $this->assertArrayNotHasKey('http://localhost/settings/oauth2-applications', $this->controller->settingsMenu());
 
         $this->config->set('oauth2_server.enabled', true);
+        $this->assertArrayNotHasKey('http://localhost/settings/oauth2-applications', $this->controller->settingsMenu());
 
+        OAuth2Client::factory()->create();
         $menu = $this->controller->settingsMenu();
         $this->assertEquals(
             ['title' => 'settings.oauth2_applications', 'icon' => 'box-arrow-in-right'],

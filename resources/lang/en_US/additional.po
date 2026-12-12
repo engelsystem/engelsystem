@@ -966,7 +966,7 @@ msgid "oauth2.scope.profile"
 msgstr "Your nick and display name"
 
 msgid "oauth2.scope.email"
-msgstr "Your email address and whether it is confirmed"
+msgstr "Your e-mail address and whether it is confirmed"
 
 msgid "oauth2.scope.angeltypes"
 msgstr "Your angel types"

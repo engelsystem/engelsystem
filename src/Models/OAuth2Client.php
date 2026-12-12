@@ -28,6 +28,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *
  * @property-read Collection|AngelType[]         $angelTypes
  * @property-read Collection|OAuth2AccessToken[] $accessTokens
+ * @property-read Collection|OAuth2AuthCode[]    $authCodes
  *
  * @method static QueryBuilder|OAuth2Client[] whereId($value)
  * @method static QueryBuilder|OAuth2Client[] whereIdentifier($value)
@@ -82,6 +83,11 @@ class OAuth2Client extends BaseModel
     public function accessTokens(): HasMany
     {
         return $this->hasMany(OAuth2AccessToken::class, 'oauth2_client_id');
+    }
+
+    public function authCodes(): HasMany
+    {
+        return $this->hasMany(OAuth2AuthCode::class, 'oauth2_client_id');
     }
 
     /**

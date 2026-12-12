@@ -16,6 +16,7 @@ use Engelsystem\Http\Request;
 use Engelsystem\Http\Response;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\OAuth2AccessToken;
+use Engelsystem\Models\OAuth2Client;
 use Engelsystem\Models\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -401,8 +402,8 @@ class SettingsController extends BaseController
         }
 
         $now = Carbon::now();
-        $applications = OAuth2AccessToken::with('client')
-            ->where('user_id', $this->auth->user()->id)
+        $applications = $this->auth->user()->oauth2AccessTokens()
+            ->with('client')
             ->where('revoked', false)
             ->where(function (Builder $query) use ($now): void {
                 $query->where('expires_at', '>', $now)
@@ -438,8 +439,7 @@ class SettingsController extends BaseController
             'client_id' => 'required|int',
         ]);
 
-        OAuth2AccessToken::query()
-            ->where('user_id', $this->auth->user()->id)
+        $this->auth->user()->oauth2AccessTokens()
             ->where('oauth2_client_id', $data['client_id'])
             ->where('revoked', false)
             ->get()
@@ -476,7 +476,7 @@ class SettingsController extends BaseController
 
         $menu[url('/settings/sessions')] = 'settings.sessions';
 
-        if (config('oauth2_server.enabled')) {
+        if (config('oauth2_server.enabled') && OAuth2Client::query()->exists()) {
             $menu[url('/settings/oauth2-applications')] = [
                 'title' => 'settings.oauth2_applications',
                 'icon' => 'box-arrow-in-right',
