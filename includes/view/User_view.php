@@ -778,13 +778,13 @@ function User_view(
                             url('/admin-user', ['id' => $user_source->id]),
                             icon('pencil') . __('form.edit'),
                         ) : '',
-                        (($admin_user_privilege || $auth->can('admin_arrive')) && !$user_source->state->arrived) ?
+                        ($auth->can('admin_arrive') && !$user_source->state->arrived) ?
                             form([
                                 form_hidden('action', 'arrived'),
                                 form_hidden('user', $user_source->id),
                                 form_submit('send', icon('house') . __('user.arrive'), '', false),
                             ], url('/admin-arrive'), 'float:left') : '',
-                        ($admin_user_privilege || $auth->can('voucher.edit')) && config('enable_voucher') ?
+                        ($auth->can('voucher.edit') && config('enable_voucher')) ?
                             button(
                                 url('/admin/user/' . $user_source->id . '/voucher'),
                                 icon('valentine') . __('voucher.vouchers')
