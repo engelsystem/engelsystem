@@ -39,7 +39,7 @@ function admin_user()
     }
 
     $user_id = $request->input('id');
-    if (!$request->has('action')) {
+    if (!$request->has('action') || !$request->isMethod('POST')) {
         $user_source = User::findOrFail($user_id);
         if ($user->getHighestGroup()->id < $user_source->getHighestGroup()?->id) {
             throw new HttpForbidden();
