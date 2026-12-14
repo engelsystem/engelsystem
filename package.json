@@ -28,6 +28,7 @@
     "@biomejs/biome": "2.4.2",
     "autoprefixer": "^10.4.13",
     "babel-loader": "^9.1.2",
+    "browserslist": "^4.29.6",
     "css-loader": "^6.7.3",
     "editorconfig-checker": "^7.0.0",
     "mini-css-extract-plugin": "^2.7.2",
