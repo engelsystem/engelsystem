@@ -918,6 +918,7 @@ function User_view_state($admin_user_privilege, $freeloader, $user_source)
     $password_reset = PasswordReset::whereUserId($user_source->id)
         ->where('created_at', '>', $user_source->last_login_at ?: '')
         ->count();
+    $confirmation = app(Confirmation::class);
     $its_me = auth()->user() === $user_source;
     $state = [];
 
@@ -988,6 +989,13 @@ function User_view_state($admin_user_privilege, $freeloader, $user_source)
 
     if ($password_reset && $admin_user_privilege) {
         $state['password'] = __('Password reset in progress');
+    }
+
+    if ($confirmation->confirmationAvailable() && !$user_source->state->email_confirmed && $admin_user_privilege) {
+        $state['email_confirmation'] = '<span class="text-danger">'
+            . icon('envelope-exclamation')
+            . __('user.email_unconfirmed')
+            . '</span>';
     }
 
     $state = event(new DataEvent('user_view_states', ['states' => $state, 'user' => $user_source]))->data['states'];

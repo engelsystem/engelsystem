@@ -1925,6 +1925,9 @@ msgstr "Angekommen"
 msgid "user.arrive"
 msgstr "Ankommen"
 
+msgid "user.email_unconfirmed"
+msgstr "E-Mail Adresse unbestätigt"
+
 msgid "user.got_goodie"
 msgstr "Goodie bekommen"
 

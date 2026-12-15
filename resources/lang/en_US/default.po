@@ -739,6 +739,9 @@ msgstr "Arrived"
 msgid "user.arrive"
 msgstr "Arrive"
 
+msgid "user.email_unconfirmed"
+msgstr "E-mail address unconfirmed"
+
 msgid "user.got_goodie"
 msgstr "Got goodie"
 
