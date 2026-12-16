@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Engelsystem\Controllers\Metrics\Stats;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\Faq;
+use Engelsystem\Models\Group;
 use Engelsystem\Models\Location;
 use Engelsystem\Models\LogEntry;
 use Engelsystem\Models\Message;
@@ -41,6 +42,7 @@ use Psr\Log\LogLevel;
 #[CoversMethod(Stats::class, 'raw')]
 #[CoversMethod(Stats::class, 'languages')]
 #[CoversMethod(Stats::class, 'themes')]
+#[CoversMethod(Stats::class, 'groups')]
 #[CoversMethod(Stats::class, 'licenses')]
 #[CoversMethod(Stats::class, 'worklogSeconds')]
 #[CoversMethod(Stats::class, 'worklogBuckets')]
@@ -137,6 +139,26 @@ class StatsTest extends TestCase
             ['theme' => 1, 'count' => 2],
             ['theme' => 4, 'count' => 1],
         ], $themes->toArray());
+    }
+
+    public function testGroups(): void
+    {
+        $this->addUsers();
+
+        $stats = new Stats($this->database);
+        $groups = $stats->groups();
+        $this->assertCount(9, $groups);
+        $this->assertEquals([
+            ['id' => 10, 'name' => 'Guest', 'count' => 0],
+            ['id' => 20, 'name' => 'Angel', 'count' => 0],
+            ['id' => 30, 'name' => 'Welcome Angel', 'count' => 0],
+            ['id' => 35, 'name' => 'Voucher Angel', 'count' => 0],
+            ['id' => 40, 'name' => 'API', 'count' => 0],
+            ['id' => 50, 'name' => 'Goodie Manager', 'count' => 0],
+            ['id' => 60, 'name' => 'Shift Coordinator', 'count' => 0],
+            ['id' => 80, 'name' => 'Bureaucrat', 'count' => 0],
+            ['id' => 90, 'name' => 'Developer', 'count' => 0],
+        ], $groups->toArray());
     }
 
     public function testLicenses(): void
