@@ -1064,6 +1064,9 @@ msgstr "Start"
 msgid "shifts.end"
 msgstr "End"
 
+msgid "shifts.search.tooltip"
+msgstr "Highlight shifts that contain the search text."
+
 msgid "user.info"
 msgstr "User info"
 

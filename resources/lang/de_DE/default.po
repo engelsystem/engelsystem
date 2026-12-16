@@ -2154,6 +2154,9 @@ msgstr "Start"
 msgid "shifts.end"
 msgstr "Ende"
 
+msgid "shifts.search.tooltip"
+msgstr "Hebe Schichten, welche den Suchbegriff enthalten, hervor."
+
 msgid "user.info"
 msgstr "Benutzer Info"
 
