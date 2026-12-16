@@ -2,7 +2,9 @@
 
 use Carbon\CarbonInterval;
 use Engelsystem\Config\GoodieType;
+use Engelsystem\Events\DataEvent;
 use Engelsystem\Helpers\Carbon;
+use Engelsystem\Helpers\Confirmation;
 use Engelsystem\Helpers\UserVouchers;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\Group;
@@ -138,6 +140,7 @@ EOT;
             ? $user->personalData->planned_departure_date->format(__('general.date')) : '';
         $u['last_login_at'] = $user->last_login_at ? $user->last_login_at->format(__('general.datetime')) : '';
         $u['actions'] = table_buttons([
+            $auth->user()->getHighestGroup()->id >= $user->getHighestGroup()?->id ?
             button(
                 url(
                     '/admin-user',
@@ -147,7 +150,7 @@ EOT;
                 'btn-sm',
                 '',
                 __('form.edit')
-            ),
+            ) : '',
         ]);
         $usersList[] = $u;
     }
@@ -750,15 +753,19 @@ function User_view(
     $iCalUrl = url('/ical', ['key' => $user_source->api_key]);
 
     $self_worklog = config('enable_self_worklog') || !$its_me;
+    $canEditUser = $admin_user_privilege
+        && $auth->user()->getHighestGroup()->id >= $user_source->getHighestGroup()?->id;
 
     return page_with_title(
-        '<span class="icon-icon_angel"></span> '
-        . htmlspecialchars($user_source->name)
-        . (config('enable_full_name') ? ' <small>' . $user_name . '</small>' : '')
-        . ((config('enable_pronoun') && $user_source->personalData->pronoun)
-            ? ' <small>(' . htmlspecialchars($user_source->personalData->pronoun) . ')</small> '
-            : '')
-        . user_info_icon($user_source),
+        implode(' ', event(new DataEvent('user_page_name', ['parts' => [
+            'icon' => '<span class="icon-icon_angel"></span>',
+            'name' => htmlspecialchars($user_source->name),
+            'full_name' => (config('enable_full_name') ? '<small>' . $user_name . '</small>' : ''),
+            'pronoun' => ((config('enable_pronoun') && $user_source->personalData->pronoun)
+                ? ' <small>(' . htmlspecialchars($user_source->personalData->pronoun) . ')</small> '
+                : ''),
+            'info' => user_info_icon($user_source),
+        ], 'user' => $user_source]))->data['parts']),
         [
             msg(),
             div('row', [
@@ -768,17 +775,17 @@ function User_view(
                             url('/admin/user/' . $user_source->id . '/goodie'),
                             icon('gift') . __('Goodie')
                         ) : '',
-                        $admin_user_privilege ? button(
+                        $canEditUser ? button(
                             url('/admin-user', ['id' => $user_source->id]),
                             icon('pencil') . __('form.edit'),
                         ) : '',
-                        (($admin_user_privilege || $auth->can('admin_arrive')) && !$user_source->state->arrived) ?
+                        ($auth->can('admin_arrive') && !$user_source->state->arrived) ?
                             form([
                                 form_hidden('action', 'arrived'),
                                 form_hidden('user', $user_source->id),
                                 form_submit('send', icon('house') . __('user.arrive'), '', false),
                             ], url('/admin-arrive'), 'float:left') : '',
-                        ($admin_user_privilege || $auth->can('voucher.edit')) && config('enable_voucher') ?
+                        ($auth->can('voucher.edit') && config('enable_voucher')) ?
                             button(
                                 url('/admin/user/' . $user_source->id . '/voucher'),
                                 icon('valentine') . __('voucher.vouchers')
@@ -802,7 +809,10 @@ function User_view(
                         ) : '',
                     ], 'mb-2'),
                     $its_me ? table_buttons([
-                        event()->dispatch('user_view_me_buttons', ['user' => $user_source], true),
+                        event(new DataEvent(
+                            'user_view_me_buttons',
+                            ['user' => $user_source, 'content' => ''],
+                        ))->data['content'],
                         button(
                             url('/settings/profile'),
                             icon('person-fill-gear') . __('settings.settings')
@@ -980,7 +990,7 @@ function User_view_state($admin_user_privilege, $freeloader, $user_source)
         $state['password'] = __('Password reset in progress');
     }
 
-    $state = event()->dispatch('user_view_states', ['states' => $state, 'user' => $user_source], true) ?? $state;
+    $state = event(new DataEvent('user_view_states', ['states' => $state, 'user' => $user_source]))->data['states'];
 
     return div('col-md-2', [
         heading(__('general.state'), 4),
@@ -1273,6 +1283,19 @@ function render_user_mobile_hint()
     }
 
     return null;
+}
+
+function render_user_email_hint(): ?string
+{
+    $user = auth()->user();
+    $confirmation = app(Confirmation::class);
+    if (!$confirmation->confirmationAvailable() || $user->state->email_confirmed) {
+        return null;
+    }
+
+    $text = __('settings.profile.email.unconfirmed');
+    $url = url('/settings/profile#email');
+    return sprintf('<a href="%s" class="text-danger">%s</a>', $url, $text);
 }
 
 function render_night_shift_hint(mixed $nightShiftsConfig): string

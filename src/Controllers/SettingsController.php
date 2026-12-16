@@ -7,6 +7,8 @@ namespace Engelsystem\Controllers;
 use Engelsystem\Config\Config;
 use Engelsystem\Config\GoodieType;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Helpers\Confirmation;
+use Engelsystem\Helpers\Goodie;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
@@ -30,6 +32,7 @@ class SettingsController extends BaseController
     public function __construct(
         protected Authenticator $auth,
         protected Config $config,
+        protected Confirmation $confirmation,
         protected LoggerInterface $log,
         protected Redirector $redirect,
         protected Response $response
@@ -46,9 +49,8 @@ class SettingsController extends BaseController
             [
                 'settings_menu' => $this->settingsMenu(),
                 'userdata' => $user,
-                'goodie_enabled' => $this->config->get('goodie_type') !== GoodieType::None->value
-                    && config('enable_email_goodie'),
-                'goodie_tshirt' => $this->config->get('goodie_type') === GoodieType::Tshirt->value,
+                'goodie_enabled' => Goodie::isMailConsentEnabled(),
+                'goodie_tshirt' => Goodie::type() === GoodieType::Tshirt,
                 'tShirtLink' => $this->config->get('tshirt_link'),
                 'isPronounRequired' => in_array('pronoun', $requiredFields),
                 'isFirstnameRequired' => in_array('firstname', $requiredFields),
@@ -56,6 +58,7 @@ class SettingsController extends BaseController
                 'isTShirtSizeRequired' => in_array('tshirt_size', $requiredFields),
                 'isMobileRequired' => in_array('mobile', $requiredFields),
                 'isDectRequired' => in_array('dect', $requiredFields),
+                'isEmailConfirmationAvailable' => $this->confirmation->confirmationAvailable(),
             ]
         );
     }
@@ -64,9 +67,7 @@ class SettingsController extends BaseController
     {
         $user = $this->auth->user();
         $data = $this->validate($request, $this->getSaveProfileRules($user));
-        $goodie = GoodieType::from(config('goodie_type'));
-        $goodie_enabled = $goodie !== GoodieType::None;
-        $goodie_tshirt = $goodie === GoodieType::Tshirt;
+        $goodie_tshirt = Goodie::type() === GoodieType::Tshirt;
 
         if (config('enable_pronoun')) {
             $user->personalData->pronoun = $data['pronoun'];
@@ -100,13 +101,14 @@ class SettingsController extends BaseController
             $user->settings->mobile_show = $data['mobile_show'] ?: false;
         }
 
+        $emailChanged = $user->email !== $data['email'];
         $user->email = $data['email'];
         $user->settings->email_shiftinfo = $data['email_shiftinfo'] ?: false;
         $user->settings->email_news = $data['email_news'] ?: false;
         $user->settings->email_human = $data['email_human'] ?: false;
         $user->settings->email_messages = $data['email_messages'] ?: false;
 
-        if ($goodie_enabled && config('enable_email_goodie')) {
+        if (Goodie::isMailConsentEnabled()) {
             $user->settings->email_goodie = $data['email_goodie'] ?: false;
         }
 
@@ -124,6 +126,15 @@ class SettingsController extends BaseController
         $user->save();
 
         $this->addNotification('settings.success');
+
+        if ($emailChanged) {
+            $user->state->email_confirmed = false;
+            $user->state->save();
+
+            if ($this->confirmation->confirmationAvailable() && $this->confirmation->sendEmailConfirmationLink($user)) {
+                $this->addNotification('auth.email-confirmation-request', NotificationType::WARNING);
+            }
+        }
 
         return $this->redirect->to('/settings/profile');
     }
@@ -345,6 +356,22 @@ class SettingsController extends BaseController
         );
     }
 
+    public function confirmEmail(): Response
+    {
+        $user = $this->auth->user();
+        if (!$this->confirmation->confirmationAvailable() || $user->state->email_confirmed) {
+            throw new HttpNotFound();
+        }
+
+        if ($this->confirmation->sendEmailConfirmationLink($user)) {
+            $this->addNotification('auth.email-confirmation-request');
+        } else {
+            $this->addNotification('auth.unable-to-confirm', NotificationType::ERROR);
+        }
+
+        return $this->redirect->back();
+    }
+
     public function sessions(): Response
     {
         $sessions = $this->auth->user()->sessions->sortByDesc('last_activity');
@@ -453,16 +480,14 @@ class SettingsController extends BaseController
      */
     private function getSaveProfileRules(User $user): array
     {
-        $goodie_tshirt = $this->config->get('goodie_type') === GoodieType::Tshirt->value;
         $rules = [
-            'pronoun' => $this->isRequired('pronoun') . '|max:15',
-            'first_name' => $this->isRequired('firstname') . '|max:64',
-            'last_name' => $this->isRequired('lastname') . '|max:64',
+            'pronoun' => $this->isRequired('pronoun') . '|length:0:15',
+            'first_name' => $this->isRequired('firstname') . '|length:0:64',
+            'last_name' => $this->isRequired('lastname') . '|length:0:64',
             'dect' => $this->isRequired('dect') . '|length:0:40',
-            // dect/mobile can be purely numbers. "max" would have checked their values, not their character length.
             'mobile' => $this->isRequired('mobile') . '|length:0:40',
             'mobile_show' => 'optional|checked',
-            'email' => 'required|email|max:254',
+            'email' => 'required|email|length:0:254',
             'email_shiftinfo' => 'optional|checked',
             'email_news' => 'optional|checked',
             'email_human' => 'optional|checked',
@@ -473,7 +498,7 @@ class SettingsController extends BaseController
             $rules['planned_arrival_date'] = 'required|date:Y-m-d';
             $rules['planned_departure_date'] = 'optional|date:Y-m-d';
         }
-        if ($goodie_tshirt && !$user->state->got_goodie) {
+        if (Goodie::type() === GoodieType::Tshirt && !$user->state->got_goodie) {
             $rules['shirt_size'] = $this->isRequired('tshirt_size') . '|shirt_size';
         }
         return $rules;

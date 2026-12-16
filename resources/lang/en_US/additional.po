@@ -12,6 +12,15 @@ msgstr ""
 msgid "auth.not-found"
 msgstr "No user was found or password is wrong. Please try again. If you are still having problems, ask Heaven."
 
+msgid "auth.email-confirmation-request"
+msgstr "We sent you a confirmation e-mail, please open the link within to enable your account."
+
+msgid "auth.unable-to-confirm"
+msgstr "We were unable to confirm your e-mail address, please try to log in later."
+
+msgid "auth.confirmed"
+msgstr "Your e-mail address is now confirmed!"
+
 msgid "validation.password.required"
 msgstr "The password is required."
 
@@ -49,6 +58,12 @@ msgstr "The e-mail address is required."
 
 msgid "validation.email.email"
 msgstr "This e-mail address is not valid."
+
+msgid "validation.email_goodie.required"
+msgstr "Please choose your Voucher preferences."
+
+msgid "validation.email_goodie.in"
+msgstr "Please choose a valid Voucher preferences option."
 
 msgid "validation.new_password.length"
 msgstr "Your new password is too short."
@@ -316,6 +331,9 @@ msgstr "Registration is disabled."
 msgid "registration.successful.supporter"
 msgstr "Registration successful."
 
+msgid "registration.successful.email-confirmation"
+msgstr "Registration successful. Please confirm the link in your e-mail!"
+
 msgid "registration.successful"
 msgstr "Registration successful. You can now log in!"
 
@@ -330,6 +348,9 @@ msgstr "The opened link is not complete"
 
 msgid "jwt.code_error"
 msgstr "The link is invalid or corrupted"
+
+msgid "email.user.email-confirmation"
+msgstr "E-mail confirmation"
 
 msgid "config.event"
 msgstr "Event"
@@ -701,6 +722,12 @@ msgstr "E-mail password"
 msgid "config.email.sendmail"
 msgstr "Sendmail command"
 
+msgid "config.email_confirmation"
+msgstr "E-mail addresses need confirmation"
+
+msgid "config.email_confirmation.info"
+msgstr "Needs the application URL, app key and a working e-mail configuration"
+
 msgid "config.home_site"
 msgstr "Home site"
 
@@ -748,7 +775,7 @@ msgstr "Application URL"
 msgid "config.url.info"
 msgstr ""
 "URL of the installation (incl. protocol, domain and optional path, i.e. https://angel.example.com/helping). "
-"Required to generate links in emails."
+"Required to generate links in e-mails."
 
 msgid "config.api_key"
 msgstr "API key for /metrics"
@@ -771,8 +798,11 @@ msgstr "PHP session"
 msgid "config.session.name"
 msgstr "Session cookie name"
 
+msgid "config.session.anonymous_lifetime"
+msgstr "Anonymous session lifetime in seconds"
+
 msgid "config.session.lifetime"
-msgstr "Session lifetime in days"
+msgstr "Session lifetime in seconds"
 
 msgid "config.jwt_expiration_time"
 msgstr "JWT expiration time in minutes"

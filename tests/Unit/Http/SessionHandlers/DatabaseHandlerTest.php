@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Engelsystem\Test\Unit\Http\SessionHandlers;
 
-use Engelsystem\Config\Config;
 use Engelsystem\Helpers\Authenticator;
 use Engelsystem\Helpers\Carbon;
 use Engelsystem\Http\SessionHandlers\DatabaseHandler;
@@ -26,7 +25,7 @@ class DatabaseHandlerTest extends TestCase
 
     public function testRead(): void
     {
-        $handler = new DatabaseHandler($this->database);
+        $handler = new DatabaseHandler($this->database, 30, 30);
         $this->assertEquals('', $handler->read('foo'));
 
         $this->database->getConnection()
@@ -46,7 +45,7 @@ class DatabaseHandlerTest extends TestCase
             ->willReturnOnConsecutiveCalls(null, $user);
         $this->app->instance('authenticator', $auth);
 
-        $handler = new DatabaseHandler($this->database);
+        $handler = new DatabaseHandler($this->database, 30, 30);
 
         $userExists = false;
         foreach (['Lorem Ipsum', 'Dolor Sit!'] as $data) {
@@ -80,7 +79,7 @@ class DatabaseHandlerTest extends TestCase
             });
         $this->app->instance('authenticator', $auth);
 
-        $handler = new DatabaseHandler($this->database);
+        $handler = new DatabaseHandler($this->database, 30, 30);
 
         $handler->write('id-foo', 'test');
 
@@ -98,7 +97,7 @@ class DatabaseHandlerTest extends TestCase
                 ['id' => 'id-bar', 'payload' => 'Dolor Sit', 'last_activity' => Carbon::now()],
             ]);
 
-        $handler = new DatabaseHandler($this->database);
+        $handler = new DatabaseHandler($this->database, 30, 30);
         $this->assertTrue($handler->destroy('id-baz'));
 
         $return = $table->get();
@@ -115,24 +114,27 @@ class DatabaseHandlerTest extends TestCase
 
     public function testGc(): void
     {
-        $this->app->instance('config', new Config(['session' => ['lifetime' => 2]])); // 2 days
-
+        User::factory()->create(['id' => 42]);
+        $now = Carbon::now();
         $table = $this->database->getConnection()->table('sessions');
         $table
             ->insert([
-                ['id' => 'id-foo', 'payload' => 'Lorem Ipsum', 'last_activity' => Carbon::now()->subHours(48 + 1)],
-                ['id' => 'id-bar', 'payload' => 'Dolor Sit', 'last_activity' => Carbon::now()],
+                ['id' => 'id-foo', 'payload' => '', 'user_id' => null, 'last_activity' => $now->copy()->subHours(49)],
+                ['id' => '42', 'payload' => '', 'user_id' => 42, 'last_activity' => $now->copy()->subSeconds(60 * 60)],
+                ['id' => '23', 'payload' => '', 'user_id' => null, 'last_activity' => $now->copy()->subHours(24)],
+                ['id' => 'id-bar', 'payload' => 'Dolor Sit', 'user_id' => null, 'last_activity' => $now->copy()],
+                ['id' => 'test', 'payload' => 'nothing', 'user_id' => 42, 'last_activity' => $now->copy()->subDays(42)],
             ]);
 
-        $handler = new DatabaseHandler($this->database);
+        $handler = new DatabaseHandler($this->database, 2 * 24 * 60 * 60, 60 * 30);
 
         // Max lifetime gets overwritten by settings anyway
-        $this->assertEquals(1, $handler->gc(42));
+        $this->assertEquals(3, $handler->gc(42));
 
         $return = $table->get();
-        $this->assertCount(1, $return);
+        $this->assertCount(2, $return);
 
-        $return = $return->first();
+        $return = $return->last();
         $this->assertEquals('id-bar', $return->id);
     }
 

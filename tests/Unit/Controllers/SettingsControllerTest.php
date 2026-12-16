@@ -10,6 +10,7 @@ use Engelsystem\Config\GoodieType;
 use Engelsystem\Controllers\NotificationType;
 use Engelsystem\Controllers\SettingsController;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Helpers\Confirmation;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Exceptions\ValidationException;
 use Engelsystem\Http\Redirector;
@@ -42,6 +43,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 #[CoversMethod(SettingsController::class, 'saveLanguage')]
 #[CoversMethod(SettingsController::class, '__construct')]
 #[CoversMethod(SettingsController::class, 'oauth')]
+#[CoversMethod(SettingsController::class, 'confirmEmail')]
 #[CoversMethod(SettingsController::class, 'sessions')]
 #[CoversMethod(SettingsController::class, 'sessionsDelete')]
 #[CoversMethod(SettingsController::class, 'certificate')]
@@ -59,6 +61,7 @@ class SettingsControllerTest extends ControllerTestCase
     use HasDatabase;
 
     protected Authenticator&MockObject $auth;
+    protected Confirmation&MockObject $confirm;
 
     protected User $user;
 
@@ -230,6 +233,30 @@ class SettingsControllerTest extends ControllerTestCase
         $this->config->set('goodie_type', GoodieType::None->value);
         $this->controller->saveProfile($this->request);
         $this->assertEquals('', $this->user->personalData->shirt_size);
+    }
+
+    public function testSaveProfileSetEmailChanged(): void
+    {
+        $this->setUpProfileTest();
+        $this->controller->saveProfile($this->request->withParsedBody(array_merge(
+            $this->request->getParsedBody(),
+            ['email' => 'something@example.tld']
+        )));
+        $this->assertFalse($this->user->state->email_confirmed);
+    }
+
+    public function testSaveProfileSendConfirmationEmail(): void
+    {
+        $this->setUpProfileTest();
+
+        $this->setExpects($this->confirm, 'confirmationAvailable', null, true);
+        $this->setExpects($this->confirm, 'sendEmailConfirmationLink', [$this->user], true);
+
+        $this->controller->saveProfile($this->request->withParsedBody(array_merge(
+            $this->request->getParsedBody(),
+            ['email' => 'something@example.tld']
+        )));
+        $this->assertHasNotification('auth.email-confirmation-request', NotificationType::WARNING);
     }
 
     public function testPassword(): void
@@ -529,6 +556,47 @@ class SettingsControllerTest extends ControllerTestCase
 
         $this->expectException(HttpNotFound::class);
         $this->controller->oauth();
+    }
+
+    public function testConfirmEmail(): void
+    {
+        $this->config->set([
+            'email_confirmation' => true,
+            'url' => 'http://localhost',
+            'app_key' => 'secure!',
+        ]);
+        $this->setExpects($this->confirm, 'confirmationAvailable', null, true, $this->exactly(2));
+        $this->confirm->expects($this->exactly(2))
+            ->method('sendEmailConfirmationLink')
+            ->willReturnOnConsecutiveCalls(true, false);
+
+        $this->controller->confirmEmail();
+        $this->assertHasNotification('auth.email-confirmation-request');
+
+        $this->controller->confirmEmail();
+        $this->assertHasNotification('auth.unable-to-confirm', NotificationType::ERROR);
+    }
+
+    public function testConfirmEmailAlreadyConfirmed(): void
+    {
+        $this->config->set([
+            'email_confirmation' => true,
+            'url' => 'http://localhost',
+            'app_key' => 'secure!',
+        ]);
+        $state = $this->auth->user()->state;
+        $state->email_confirmed = true;
+        $state->save();
+
+        $this->expectException(HttpNotFound::class);
+        $this->controller->confirmEmail();
+    }
+
+    public function testConfirmEmailNotAvailable(): void
+    {
+        $this->expectException(HttpNotFound::class);
+
+        $this->controller->confirmEmail();
     }
 
     public function testSessions(): void
@@ -997,6 +1065,9 @@ class SettingsControllerTest extends ControllerTestCase
         $this->currentSession = $sessions->first();
         $this->secondSession = $sessions->last();
         $this->session->setId($this->currentSession->id);
+
+        $this->confirm = $this->createMock(Confirmation::class);
+        $this->app->instance(Confirmation::class, $this->confirm);
 
         $this->controller = $this->app->make(SettingsController::class);
         $this->controller->setValidator(new Validator());

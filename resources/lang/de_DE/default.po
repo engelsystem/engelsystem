@@ -149,12 +149,18 @@ msgstr "Informiere Dich über die Tätigkeiten bei denen Du uns helfen kannst."
 msgid "login.cookies"
 msgstr "Hinweis: Cookies müssen aktiviert sein!"
 
+msgid "password.recovery.send"
+msgstr "Passwort-zurücksetzen E-mail senden"
+
 msgid "password.reset.confirm"
 msgstr "Passwort wiederholen"
 
 msgid "password.recovery.success"
 msgstr ""
 "Wir haben dir eine E-Mail mit einem Link zum Passwort-zurücksetzen geschickt."
+
+msgid "password.recovery.success.admin"
+msgstr "Passwort-zurücksetzen E-mail versendet."
 
 msgid "password.reset.title"
 msgstr "Passwort wiederherstellen"
@@ -176,6 +182,9 @@ msgstr "Du kannst dich jetzt einloggen und für Schichten eintragen."
 
 msgid "email.user.welcome.arrive_first"
 msgstr "Du kannst dich jetzt einloggen. Um dich für Schichten eintragen zu können, melde dich bitte vor Ort an."
+
+msgid "email.user.email-confirmation.text"
+msgstr "Bitte bestätige deine E-Mail Adresse indem du den folgenden Link öffnest:"
 
 msgid "password.minimal_length"
 msgstr "Mindestlänge %d Zeichen"
@@ -614,6 +623,9 @@ msgstr "Gruppenrechte"
 msgid "general.name"
 msgstr "Name"
 
+msgid "general.color"
+msgstr "Farbe"
+
 msgid "Privileges"
 msgstr "Privilegien"
 
@@ -721,9 +733,6 @@ msgstr "Die folgenden Engel werden benötigt"
 
 msgid "All Angels"
 msgstr "Alle Engel"
-
-msgid "This user does not exist."
-msgstr "Benutzer existiert nicht."
 
 msgid "general.yes"
 msgstr "Ja"
@@ -1351,8 +1360,8 @@ msgstr "Wähle einen User"
 msgid "form.tags"
 msgstr "Tags"
 
-msgid "form.tags.info"
-msgstr "Komma separierte Liste von Tags"
+msgid "form.tags.add"
+msgstr "Enter drücken, um Tag <b>%s</b> hinzuzufügen"
 
 msgid "schedule.import"
 msgstr "Programm importieren"
@@ -1542,7 +1551,13 @@ msgid "settings.profile.mobile_show"
 msgstr "Mache meine Handynummer für andere Benutzer sichtbar."
 
 msgid "settings.profile.email-preferences"
-msgstr "E-Mail Einstellungen"
+msgstr "Event E-Mail Einstellungen"
+
+msgid "settings.profile.email.unconfirmed"
+msgstr "Bitte bestätige deine E-Mail Adresse!"
+
+msgid "settings.email.confirmation"
+msgstr "E-Mail bestätigen"
 
 msgid "general.email"
 msgstr "E-Mail"
@@ -1571,11 +1586,17 @@ msgstr "Erlaube Himmel-Engeln mich per E-Mail zu kontaktieren."
 
 msgid "settings.profile.email_goodie"
 msgstr "Um gegebenenfalls Voucher für das nächste gleichartige Event zu erhalten stimme ich zu, "
-"dass mein Nick, E-Mail-Adresse und geleistete Arbeit solange gespeichert werden."
+"dass mein Nick, E-Mail-Adresse, User Infromationen und geleistete Arbeit solange gespeichert werden."
+
+msgid "settings.profile.email_goodie.declined"
+msgstr "Ich möchte <b>keine</b> Voucher erhalten."
+
+msgid "settings.profile.email_goodie.label"
+msgstr "Voucher Einstellungen"
 
 msgid "settings.profile.email_tshirt"
 msgstr "Um gegebenenfalls Voucher für das nächste gleichartige Event zu erhalten stimme ich zu, "
-"dass mein Nick, E-Mail-Adresse, geleistete Arbeit und T-Shirt-Größe solange gespeichert werden."
+"dass mein Nick, E-Mail-Adresse, User Infromationen, geleistete Arbeit und T-Shirt-Größe solange gespeichert werden."
 
 msgid "settings.profile.privacy"
 msgstr ""
@@ -2258,3 +2279,8 @@ msgstr "Plugin aktivieren"
 
 msgid "plugin.disable"
 msgstr "Plugin deaktivieren"
+
+msgid "general.noscript_warning"
+msgstr ""
+"JavaScript ist in deinem Browser deaktiviert. "
+"Der Admin-Bereich ist ohne JavaScript nicht oder nur eingeschränkt nutzbar."

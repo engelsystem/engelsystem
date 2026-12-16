@@ -52,6 +52,9 @@ msgstr "DECT"
 msgid "general.name"
 msgstr "Name"
 
+msgid "general.color"
+msgstr "Color"
+
 msgid "general.shifts"
 msgstr "Shifts"
 
@@ -157,8 +160,8 @@ msgstr "Select a user"
 msgid "form.tags"
 msgstr "Tags"
 
-msgid "form.tags.info"
-msgstr "Comma-separated list of tags"
+msgid "form.tags.add"
+msgstr "Press Enter to add tag <b>%s</b>"
 
 msgid "schedule.import"
 msgstr "Import schedule"
@@ -353,7 +356,13 @@ msgid "settings.profile.mobile_show"
 msgstr "Show my mobile number to other users."
 
 msgid "settings.profile.email-preferences"
-msgstr "E-mail preferences"
+msgstr "Event e-mail preferences"
+
+msgid "settings.profile.email.unconfirmed"
+msgstr "Please confirm your e-mail address!"
+
+msgid "settings.email.confirmation"
+msgstr "Confirm e-mail"
 
 msgid "general.email"
 msgstr "E-mail"
@@ -382,11 +391,17 @@ msgstr "Allow Heaven Angels to contact me by e-mail."
 
 msgid "settings.profile.email_goodie"
 msgstr "To possibly receive vouchers for the next similar event, I consent "
-"that my nick, e-mail address and worked hours will be stored until then."
+"that my nick, e-mail address, user information and worked hours will be stored until then."
+
+msgid "settings.profile.email_goodie.declined"
+msgstr "I do <b>not</b> want to receive vouchers."
+
+msgid "settings.profile.email_goodie.label"
+msgstr "Voucher preferences"
 
 msgid "settings.profile.email_tshirt"
 msgstr "To possibly receive vouchers for the next similar event, I consent "
-"that my nick, e-mail address, worked hours and T-shirt size will be stored until then."
+"that my nick, e-mail address, user information, worked hours and T-shirt size will be stored until then."
 
 msgid "settings.profile.privacy"
 msgstr "You can withdraw your approval during the event in your profile settings as well "
@@ -1081,6 +1096,9 @@ msgstr "You can now log in and sign up for shifts."
 msgid "email.user.welcome.arrive_first"
 msgstr "You can now log in. To sign up for shifts, please check in when you arrive at the event."
 
+msgid "email.user.email-confirmation.text"
+msgstr "Please confirm your e-mail address by visiting the following link:"
+
 msgid "password.minimal_length"
 msgstr "Minimal length %d characters"
 
@@ -1177,11 +1195,17 @@ msgstr "Angel"
 msgid "title.date"
 msgstr "Date"
 
+msgid "password.recovery.send"
+msgstr "Send password recovery e-mail"
+
 msgid "password.reset.confirm"
 msgstr "Confirm password"
 
 msgid "password.recovery.success"
 msgstr "We sent you an e-mail containing your password recovery link."
+
+msgid "password.recovery.success.admin"
+msgstr "Password recovery e-mail sent."
 
 msgid "password.reset.title"
 msgstr "Password recovery"
@@ -1318,3 +1342,6 @@ msgstr "Enable plugin"
 
 msgid "plugin.disable"
 msgstr "Disable plugin"
+
+msgid "general.noscript_warning"
+msgstr "JavaScript is disabled in your browser. The admin area is unavailable or limited without JavaScript."

@@ -53,7 +53,7 @@ class FaqController extends BaseController
         }
 
         $data = $this->validate($request, [
-            'question' => 'required|max:255',
+            'question' => 'required|length:0:255',
             'text'     => 'required',
             'tags'     => 'optional',
             'delete'   => 'optional|checked',
@@ -71,8 +71,7 @@ class FaqController extends BaseController
         if (!is_null($data['preview'])) {
             $faq['tags'] = new Collection();
             foreach ($tags as $tagName) {
-                $tag = new Tag(['name' => $tagName]);
-                $faq['tags'][] = $tag;
+                $faq['tags'][] = Tag::whereName($tagName)->first() ?? new Tag(['name' => $tagName]);
             }
 
             return $this->showEdit($faq, $data['tags']);
@@ -111,7 +110,7 @@ class FaqController extends BaseController
     {
         return $this->response->withView(
             'pages/faq/edit.twig',
-            ['faq' => $faq, 'tags' => $tags]
+            ['faq' => $faq, 'tags' => $tags, 'all_tags' => Tag::query()->orderBy('name')->get()]
         );
     }
 }

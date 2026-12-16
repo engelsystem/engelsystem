@@ -34,6 +34,7 @@ $route->addGroup(
     function (RouteCollector $route): void {
         $route->get('/profile', 'SettingsController@profile');
         $route->post('/profile', 'SettingsController@saveProfile');
+        $route->post('/email-confirmation', 'SettingsController@confirmEmail');
         $route->get('/password', 'SettingsController@password');
         $route->post('/password', 'SettingsController@savePassword');
         $route->get('/theme', 'SettingsController@theme');
@@ -58,6 +59,7 @@ $route->addGroup(
             $route->get('/certificates', 'Admin\\UserSettingsController@certificate');
             $route->post('/certificates/ifsg', 'Admin\\UserSettingsController@saveIfsgCertificate');
             $route->post('/certificates/driving', 'Admin\\UserSettingsController@saveDrivingLicense');
+            $route->post('/password/reset', 'PasswordResetController@postResetByUserId');
     }
 );
 
@@ -71,6 +73,9 @@ $route->addGroup(
         $route->post('/{token:.+}', 'PasswordResetController@postResetPassword');
     }
 );
+
+// Email confirmation
+$route->get('/email/confirm/{token:.+}', 'AuthController@confirmEmail');
 
 // Metrics
 $route->get('/metrics', 'Metrics\\Controller@metrics');
@@ -126,6 +131,9 @@ $route->addGroup(
         $route->post('/{user_id:\d+}/{msg_id:\d+}', 'MessagesController@delete');
     }
 );
+
+// Assets
+$route->get('/assets/{plugin:\w+}/{asset:.+}', 'AssetsController@pluginAsset');
 
 // API
 $route->addGroup(

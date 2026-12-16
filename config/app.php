@@ -73,6 +73,7 @@ return [
 
     // Event handlers
     'event-handlers' => [
+        // event names can contain * wildcards
         // 'event' => [
         //      a list of
         //      'Class@method' or 'Class' (which uses @handle),
@@ -81,21 +82,29 @@ return [
         //      or $function
         // ]
 
-        'message.created' => \Engelsystem\Events\Listener\Messages::class . '@created',
+        'eloquent.*' => \Engelsystem\Events\Listener\Eloquent::class,
+
+        'model.engelsystem.message.created' => \Engelsystem\Events\Listener\Messages::class . '@created',
 
         'news.created' => \Engelsystem\Events\Listener\News::class . '@created',
         'news.updated' => \Engelsystem\Events\Listener\News::class . '@updated',
 
         'oauth2.login' => \Engelsystem\Events\Listener\OAuth2::class . '@login',
 
-        'shift.deleting' => [
-            \Engelsystem\Events\Listener\Shifts::class . '@deletingShift',
-        ],
-        'shift.entry.deleting' => [
+        'shifts.deleting' => \Engelsystem\Events\Listener\Shifts::class . '@deletingShiftsList',
+        'model.engelsystem.location.deleting' =>
+            \Engelsystem\Events\Listener\Shifts::class . '@deletingModelWithShifts',
+        'model.engelsystem.shifts.shifttype.deleting' =>
+            \Engelsystem\Events\Listener\Shifts::class . '@deletingModelWithShifts',
+        'model.engelsystem.angeltype.deleting' =>
+            \Engelsystem\Events\Listener\Shifts::class . '@deletingModelWithShiftEntries',
+        'model.engelsystem.shifts.shift.deleting' =>
+            \Engelsystem\Events\Listener\Shifts::class . '@deletingModelWithShiftEntries',
+        'model.engelsystem.shifts.shiftentry.deleting' => [
             \Engelsystem\Events\Listener\Shifts::class . '@deletingShiftEntryCreateWorklog',
             \Engelsystem\Events\Listener\Shifts::class . '@deletingShiftEntrySendEmail',
         ],
-        'shift.updating' => \Engelsystem\Events\Listener\Shifts::class . '@updatedSendEmail',
+        'model.engelsystem.shifts.shift.updating' => \Engelsystem\Events\Listener\Shifts::class . '@updatingSendEmail',
 
         'user.created' => \Engelsystem\Events\Listener\Users::class . '@created',
     ],
@@ -374,17 +383,14 @@ return [
                 'night_shifts.start' => [
                     'type' => 'number',
                     'default' => 2,
-                    'env' => 'NIGHT_SHIFTS_START',
                 ],
                 'night_shifts.end' => [
                     'type' => 'number',
                     'default' => 8,
-                    'env' => 'NIGHT_SHIFTS_END',
                 ],
                 'night_shifts.multiplier' => [
                     'type' => 'number',
                     'default' => 2,
-                    'env' => 'NIGHT_SHIFTS_MULTIPLIER',
                 ],
             ],
         ],
@@ -533,6 +539,10 @@ return [
                     'default' => '/usr/sbin/sendmail -bs',
                     'env' => 'MAIL_SENDMAIL',
                 ],
+                'email_confirmation' => [
+                    'type' => 'boolean',
+                    'default' => false,
+                ],
                 'home_site' => [
                     'type' => 'select',
                     'required' => true,
@@ -599,7 +609,6 @@ return [
                     'type' => 'select',
                     'required' => true,
                     'default' => 'pdo',
-                    'env' => 'SESSION_DRIVER',
                     'warning' => 'config.warning_logout',
                     'write_back' => true,
                     'data' => [
@@ -611,15 +620,19 @@ return [
                     'type' => 'string',
                     'required' => true,
                     'default' => 'session',
-                    'env' => 'SESSION_NAME',
                     'warning' => 'config.warning_logout',
+                    'write_back' => true,
+                ],
+                'session.anonymous_lifetime' => [
+                    'type' => 'number',
+                    'required' => true,
+                    'default' => 60 * 30, # 30 minutes
                     'write_back' => true,
                 ],
                 'session.lifetime' => [
                     'type' => 'number',
                     'required' => true,
-                    'default' => 30,
-                    'env' => 'SESSION_LIFETIME',
+                    'default' => 60 * 60 * 24 * 30, # 30 days
                     'write_back' => true,
                 ],
                 'jwt_expiration_time' => [
@@ -725,7 +738,7 @@ return [
                     'hidden' => true,
                 ],
                 'disabled_user_view_columns' => [
-                    'type' => 'select',
+                    'type' => 'select_multi',
                     'default' => [],
                     'hidden' => true,
                 ],

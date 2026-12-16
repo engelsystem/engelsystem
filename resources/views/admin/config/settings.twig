@@ -1,6 +1,6 @@
 {% import 'macros/form.twig' as f %}
 
-{% macro field(name, options) %}
+{% macro field(name, options={}) %}
     {% set info = options['info']|default('config.' ~ name ~ '.info') %}
     {% if __(info) != 'config.' ~ name ~ '.info' %}
         {% set options = options|merge({'form_text': info}) %}

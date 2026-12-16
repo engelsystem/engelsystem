@@ -1,5 +1,6 @@
 <?php
 
+use Engelsystem\Events\DataEvent;
 use Engelsystem\Models\Question;
 use Engelsystem\UserHintsRenderer;
 
@@ -23,6 +24,7 @@ function header_render_hints()
 
         // Important hints:
         $hints_renderer->addHint(render_user_freeloader_hint(), true);
+        $hints_renderer->addHint(render_user_email_hint(), true);
         $hints_renderer->addHint(render_user_arrived_hint(true), true);
         $hints_renderer->addHint(render_user_pronoun_hint(), true);
         $hints_renderer->addHint(render_user_firstname_hint(), true);
@@ -98,6 +100,10 @@ function make_navigation(): array
     }
 
     $menu['Admin'] = [$admin_menu, $admin_menu ? null : 'hide', true];
+
+    $menu = event(new DataEvent('navigation_menu', [
+        'menu' => $menu,
+    ]))->menu;
 
     return $menu;
 }

@@ -8,8 +8,11 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Engelsystem\Config\Config;
 use Engelsystem\Config\GoodieType;
+use Engelsystem\Events\DataEvent;
+use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Helpers\Authenticator;
 use Engelsystem\Helpers\Carbon;
+use Engelsystem\Helpers\Goodie;
 use Engelsystem\Http\Exceptions\ValidationException;
 use Engelsystem\Http\Validation\Validator;
 use Engelsystem\Models\AngelType;
@@ -30,6 +33,7 @@ class User
         protected Authenticator $authenticator,
         protected Config $config,
         protected Connection $dbConnection,
+        protected EventDispatcher $events,
         protected LoggerInterface $logger,
         protected SessionInterface $session,
         protected Validator $validator,
@@ -87,7 +91,7 @@ class User
             'email_by_human_allowed' => 'optional|checked',
             'email_messages' => 'optional|checked',
             'email_news' => 'optional|checked',
-            'email_goodie' => 'optional|checked',
+            ...(Goodie::isMailConsentEnabled() ? ['email_goodie' => 'required|in:consent,decline'] : []),
             // Using length here, because min/max would validate dect/mobile as numbers.
             'mobile' => $this->isRequired('mobile') . '|length:0:40',
         ];
@@ -147,8 +151,7 @@ class User
             $validationRules['dect'] = $this->isRequired('dect') . '|length:0:40';
         }
 
-        $goodieType = GoodieType::from($this->config->get('goodie_type'));
-        $isGoodieTShirt = $goodieType === GoodieType::Tshirt;
+        $isGoodieTShirt = Goodie::type() === GoodieType::Tshirt;
 
         if ($isGoodieTShirt) {
             $validationRules['tshirt_size'] = $this->isRequired('tshirt_size') . '|shirt-size';
@@ -241,7 +244,7 @@ class User
             'theme'           => $this->config->get('theme'),
             'email_human'     => $data['email_by_human_allowed'] ?? false,
             'email_messages'  => $data['email_messages'] ?? false,
-            'email_goodie'     => $data['email_goodie'] ?? false,
+            'email_goodie'    => ($data['email_goodie'] ?? '') === 'consent' ?? false,
             'email_shiftinfo' => $data['email_shiftinfo'] ?? false,
             'email_news'      => $data['email_news'] ?? false,
             'mobile_show'     => $isShowMobileEnabled && $data['mobile_show'],
@@ -309,7 +312,8 @@ class User
 
         $this->dbConnection->commit();
 
-        event('user.created', ['user' => $user]);
+        // Fire event after db commit
+        $this->events->dispatch(new DataEvent('user.created', ['user' => $user]));
 
         return $user;
     }
