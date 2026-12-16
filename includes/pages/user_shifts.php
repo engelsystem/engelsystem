@@ -397,6 +397,7 @@ function view_user_shifts()
                     public_dashboard_link(),
                     icon('speedometer2') . __('Public Dashboard')
                 ),
+                'search'         => icon('search') . __('form.search') . tooltip(__('shifts.search.tooltip')),
             ]),
         ]),
     ]);
