@@ -52,6 +52,20 @@
                         'disabled': isSupporter,
                     },
                 ) }}
+                {% if config('signup_requires_arrival') %}
+                    {{ f.checkbox(
+                        'shift_signup_before_arrival',
+                        __('angeltype.shift_signup_before_arrival'),
+                        {
+                            'checked': f.formData(
+                                'shift_signup_before_arrival',
+                                angelType ? angelType.shift_signup_before_arrival : false
+                            ),
+                            'info': __('angeltype.shift_signup_before_arrival.info'),
+                            'disabled': isSupporter,
+                        },
+                    ) }}
+                {% endif %}
                 {{ f.checkbox(
                     'shift_self_signup',
                     __('shift.self_signup'),
