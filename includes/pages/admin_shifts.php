@@ -437,7 +437,7 @@ function admin_shifts()
                     $shiftsCreationHint,
                     $tagsList,
                     table([
-                        'selected'      => '',
+                        'selected'      => __('Active'),
                         'timeslot'      => __('Time and location'),
                         'title'         => __('Type and title'),
                         'needed_angels' => __('Needed angels'),
@@ -456,7 +456,7 @@ function admin_shifts()
 
         $shiftsInput = $request->request->all('shifts');
         $shiftsToCreate = array_filter(
-            $session->get('admin_shifts_shifts'),
+            $session->get('admin_shifts_shifts', []),
             fn($shiftIndex) => !empty($shiftsInput[$shiftIndex]['create']),
             ARRAY_FILTER_USE_KEY
         );
