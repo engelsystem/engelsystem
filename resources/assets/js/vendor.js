@@ -7,3 +7,4 @@ import './design';
 import './voucher';
 import './table-responsive-sticky-header';
 import './shift-filter';
+import './spoken-languages';
