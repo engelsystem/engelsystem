@@ -94,6 +94,7 @@ class AngelTypesController extends BaseController
                 'contact_dect' => 'optional|length:0:255',
                 'contact_email' => 'optional|length:0:255',
                 'restricted' => 'optional|checked',
+                'self_signup_token' => 'optional|length:0:255',
                 'shift_self_signup' => 'optional|checked',
                 'show_on_dashboard' => 'optional|checked',
                 'hide_register' => 'optional|checked',
@@ -109,6 +110,8 @@ class AngelTypesController extends BaseController
             }
             $angelType->name = $data['name'];
             $angelType->restricted = (bool) $data['restricted'];
+            // Self-signup token for auto-confirming restricted angel type joins
+            $angelType->self_signup_token = $data['self_signup_token'] ? trim($data['self_signup_token']) : null;
             $angelType->shift_self_signup = (bool) $data['shift_self_signup'];
             $angelType->show_on_dashboard = (bool) $data['show_on_dashboard'];
             $angelType->hide_register = (bool) $data['hide_register'];
