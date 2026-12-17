@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Engelsystem\Controllers;
 
 use Engelsystem\Config\Config;
+use Engelsystem\Events\DataEvent;
+use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Helpers\Authenticator;
 use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Redirector;
@@ -30,6 +32,7 @@ class NewsController extends BaseController
         protected Authenticator $auth,
         protected NewsComment $comment,
         protected Config $config,
+        protected EventDispatcher $events,
         protected LoggerInterface $log,
         protected News $news,
         protected Redirector $redirect,
@@ -82,6 +85,8 @@ class NewsController extends BaseController
                 'comment' => $comment->text,
             ]
         );
+
+        $this->events->dispatch(new DataEvent('news.comment.created', ['comment' => $comment]));
 
         $this->addNotification('news.comment.success');
 
