@@ -44,12 +44,9 @@
                             {% for location in locations %}
                                 <tr>
                                     <td>
-                                        <a
-                                            class="location-name d-inline-block text-truncate align-bottom"
-                                            title="{{ location.name }}"
-                                            href="{{ url('/locations', {'action': 'view', 'location_id': location.id}) }}"
-                                        >
-                                            {{ m.icon('pin-map-fill') }} {{ location.name }}
+                                        {{ m.icon('pin-map-fill') }}
+                                        <a class="text-break" href="{{ url('/locations', {'action': 'view', 'location_id': location.id}) }}">
+                                            {{ location.name }}
                                         </a>
                                     </td>
 
