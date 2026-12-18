@@ -355,7 +355,7 @@ class ScheduleControllerTest extends ControllerTestCase
         $this->assertCount(1, $location);
         $location2 = Location::whereName('Another Room')->get();
         $this->assertCount(1, $location2);
-        $location3 = Location::whereName('Third Room with a very looooong tit')->get();
+        $location3 = Location::whereName('Third Room with a very looooo0000000000000000000000000ng tit')->get();
         $this->assertCount(1, $location3);
         /** @var Location $location */
         $location = $location->first();
