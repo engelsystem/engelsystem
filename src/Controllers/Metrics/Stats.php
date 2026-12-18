@@ -9,6 +9,7 @@ use Engelsystem\Database\Database;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\EventConfig;
 use Engelsystem\Models\Faq;
+use Engelsystem\Models\Group;
 use Engelsystem\Models\Location;
 use Engelsystem\Models\LogEntry;
 use Engelsystem\Models\Message;
@@ -187,6 +188,15 @@ class Stats
         return Settings::query()
             ->select(['theme', $this->raw('COUNT(theme) AS count')])
             ->groupBy(['theme'])
+            ->get();
+    }
+
+    public function groups(): Collection
+    {
+        return Group::query()
+            ->select(['id', 'name'])
+            ->withCount('users as count')
+            ->orderBy('id')
             ->get();
     }
 

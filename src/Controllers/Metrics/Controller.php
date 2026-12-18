@@ -48,6 +48,16 @@ class Controller extends BaseController
             $userThemes[$key]['labels']['name'] = $themes[$theme['labels']['theme']]['name'];
         }
 
+        $groups = [];
+        foreach ($this->stats->groups() as $group) {
+            $groups[] = [
+                'labels' => [
+                    'group' => $group['id'],
+                    'name'  => $group['name'],
+                ], 'value' => $group['count'],
+            ];
+        }
+
         $oauthProviders = $this->config->get('oauth');
         foreach ($userOauth as $key => $oauth) {
             $provider = $oauth['labels']['provider'];
@@ -182,6 +192,7 @@ class Controller extends BaseController
             ] + $userTshirtSizes,
             'locales'              => ['type' => 'gauge', 'help' => 'The locales users have configured'] + $userLocales,
             'themes'               => ['type' => 'gauge', 'help' => 'The themes users have configured'] + $userThemes,
+            'groups'               => ['type' => 'gauge', 'help' => 'The groups users belong to'] + $groups,
             'locations'            => ['type' => 'gauge', $this->stats->locations()],
             'angel_types'          => ['type' => 'gauge', 'help' => 'Angel types with member states'] + $angelTypes,
             'angel_types_sum'      => ['type' => 'gauge', $this->stats->angelTypesSum()],
