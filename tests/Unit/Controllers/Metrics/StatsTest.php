@@ -150,12 +150,12 @@ class StatsTest extends TestCase
         $this->assertCount(9, $groups);
         $this->assertEquals([
             ['id' => 10, 'name' => 'Guest', 'count' => 0],
-            ['id' => 20, 'name' => 'Angel', 'count' => 0],
+            ['id' => 20, 'name' => 'Angel', 'count' => 3],
             ['id' => 30, 'name' => 'Welcome Angel', 'count' => 0],
             ['id' => 35, 'name' => 'Voucher Angel', 'count' => 0],
             ['id' => 40, 'name' => 'API', 'count' => 0],
             ['id' => 50, 'name' => 'Goodie Manager', 'count' => 0],
-            ['id' => 60, 'name' => 'Shift Coordinator', 'count' => 0],
+            ['id' => 60, 'name' => 'Shift Coordinator', 'count' => 1],
             ['id' => 80, 'name' => 'Bureaucrat', 'count' => 0],
             ['id' => 90, 'name' => 'Developer', 'count' => 0],
         ], $groups->toArray());
@@ -555,17 +555,23 @@ class StatsTest extends TestCase
         $this->addUser(
             ['arrival_date' => Carbon::now()],
             [],
-            ['email_human' => true, 'email_goodie' => true, 'email_news' => true]
+            ['email_human' => true, 'email_goodie' => true, 'email_news' => true],
+            [],
+            ['Angel']
         );
         $this->addUser(
             ['arrival_date' => Carbon::now(), 'email_confirmed' => true],
             ['pronoun' => 'unicorn'],
-            ['language' => 'lo_RM', 'email_shiftinfo' => true]
+            ['language' => 'lo_RM', 'email_shiftinfo' => true],
+            [],
+            ['Angel']
         );
         $this->addUser(
             ['arrival_date' => Carbon::now(), 'got_voucher' => 2],
             ['shirt_size' => 'XXL'],
-            ['language' => 'lo_RM']
+            ['language' => 'lo_RM'],
+            [],
+            ['Angel', 'Shift Coordinator']
         );
         $this->addUser(
             [
@@ -615,7 +621,8 @@ class StatsTest extends TestCase
         array $state = [],
         array $personalData = [],
         array $settings = [],
-        array $license = []
+        array $license = [],
+        array $groups = []
     ): User {
         $name = 'user_' . Str::random(5);
 
@@ -651,6 +658,10 @@ class StatsTest extends TestCase
         $license->user()
             ->associate($user)
             ->save();
+
+        foreach ($groups as $group) {
+            Group::whereName($group)->first()->users()->attach($user);
+        }
 
         return $user;
     }
