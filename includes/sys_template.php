@@ -514,3 +514,8 @@ function coloredBadge(Color|string|null $color, string $text): string
 
     return '<span class="badge ' . $textColor . '" style="background-color: ' . $color . '">' . $text . '</span>';
 }
+
+function tooltip(string $title, string $icon_name = 'question-circle', string $class = ''): string
+{
+    return ' <span class="bi bi-' . $icon_name . ($class ? ' ' . $class : '') . '" data-bs-toggle="tooltip" title="' . $title . '"></span> ';
+}
