@@ -79,14 +79,14 @@
                 <abstract>A minimal description</abstract>
             </event>
         </room>
-        <room name='Third Room with a very looooong title'>
+        <room name='Third Room with a very looooo0000000000000000000000000ng title'>
             <event guid='1248925b-f608-4ebc-8d37-7a22fadc51a4' id='55'>
                 <date>2042-10-02T10:00:00+00:00</date>
                 <title>Fifth event</title>
                 <subtitle>Will be ignored</subtitle>
                 <start>10:00</start>
                 <duration>01:00</duration>
-                <room>Third Room with a very looooong title</room>
+                <room>Third Room with a very looooo0000000000000000000000000ng title</room>
                 <slug>fifth-55-event</slug>
                 <track>Testing</track>
                 <type>Talk</type>

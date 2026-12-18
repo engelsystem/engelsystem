@@ -100,7 +100,9 @@ function public_dashboard_shift_render($shift)
         $panel_body .= ' (' . htmlspecialchars($shift['title']) . ')';
     }
 
-    $panel_body .= '<br>' . icon('pin-map-fill') . htmlspecialchars($shift['location_name']);
+    $panel_body .= '<br><span class="truncated-location-name d-inline-block text-truncate align-bottom">'
+        . icon('pin-map-fill') . htmlspecialchars($shift['location_name'])
+        . '</span>';
 
     foreach ($shift['needed_angels'] as $needed_angels) {
         $panel_body .= '<br>' . icon('person')

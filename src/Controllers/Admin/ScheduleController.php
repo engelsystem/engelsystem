@@ -557,7 +557,7 @@ class ScheduleController extends BaseController
     protected function patchSchedule(Schedule $schedule): Schedule
     {
         foreach ($schedule->getAllRooms() as $room) {
-            $room->patch('name', Str::substr($room->getName(), 0, 35));
+            $room->patch('name', Str::substr($room->getName(), 0, 60));
 
             foreach ($room->getEvents() as $event) {
                 $event->patch('title', Str::substr($event->getTitle(), 0, 255));

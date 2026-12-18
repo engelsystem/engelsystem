@@ -62,7 +62,7 @@ class LocationsController extends BaseController
         $data = $this->validate(
             $request,
             [
-                'name'        => 'required|length:0:35',
+                'name'        => 'required|length:0:60',
                 'description' => 'optional',
                 'dect'        => 'optional',
                 'map_url'     => 'optional|url|length:0:300',
