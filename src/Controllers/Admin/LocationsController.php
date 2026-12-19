@@ -62,10 +62,11 @@ class LocationsController extends BaseController
         $data = $this->validate(
             $request,
             [
-                'name'        => 'required|length:0:60',
-                'description' => 'optional',
-                'dect'        => 'optional',
-                'map_url'     => 'optional|url|length:0:300',
+                'name'          => 'required|length:0:60',
+                'schedule_guid' => 'optional|uuid',
+                'description'   => 'optional',
+                'dect'          => 'optional',
+                'map_url'       => 'optional|url|length:0:300',
             ] + $validation
         );
 
@@ -73,7 +74,17 @@ class LocationsController extends BaseController
             throw new ValidationException((new Validator())->addErrors(['name' => ['validation.name.exists']]));
         }
 
+        if (
+            $data['schedule_guid']
+            && Location::whereScheduleGuid($data['schedule_guid'])->where('id', '!=', $location->id)->exists()
+        ) {
+            throw new ValidationException(
+                (new Validator())->addErrors(['schedule_guid' => ['validation.schedule_guid.exists']])
+            );
+        }
+
         $location->name = $data['name'];
+        $location->schedule_guid = $data['schedule_guid'];
         $location->description = $data['description'];
         $location->dect = $data['dect'];
         $location->map_url = $data['map_url'];
@@ -102,14 +113,15 @@ class LocationsController extends BaseController
         }
 
         $this->log->info(
-            'Updated location "{name}" ({id}): {description} {dect} {map_url} {angels}',
+            'Updated location "{name}" ({id}): {description} {dect} {map_url} {schedule_guid} {angels}',
             [
-                'id'          => $location->id,
-                'name'        => $location->name,
-                'description' => $location->description,
-                'dect'        => $location->dect,
-                'map_url'     => $location->map_url,
-                'angels'      => $angelsInfo,
+                'id'            => $location->id,
+                'name'          => $location->name,
+                'description'   => $location->description,
+                'dect'          => $location->dect,
+                'map_url'       => $location->map_url,
+                'schedule_guid' => $location->schedule_guid,
+                'angels'        => $angelsInfo,
             ]
         );
 

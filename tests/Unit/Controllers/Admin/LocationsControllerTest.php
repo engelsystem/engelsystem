@@ -123,6 +123,22 @@ class LocationsControllerTest extends ControllerTestCase
         $controller->save($this->request);
     }
 
+    public function testSaveUniqueScheduleGuid(): void
+    {
+        /** @var LocationsController $controller */
+        $controller = $this->app->make(LocationsController::class);
+        $controller->setValidator(new Validator());
+        Location::factory()->create(['schedule_guid' => '00000000-0000-4000-8000-000000000001']);
+
+        $this->request = $this->request->withParsedBody([
+            'name'          => 'Testlocation',
+            'schedule_guid' => '00000000-0000-4000-8000-000000000001',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $controller->save($this->request);
+    }
+
     public function testDelete(): void
     {
         /** @var LocationsController $controller */

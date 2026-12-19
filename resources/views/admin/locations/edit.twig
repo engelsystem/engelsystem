@@ -28,6 +28,12 @@
                     'max_length': 300,
                 }) }}
 
+                {{ f.input('schedule_guid', __('location.schedule_guid'), {
+                    'value': f.formData('schedule_guid', location ? location.schedule_guid : ''),
+                    'info': __('location.schedule_guid.info'),
+                    'max_length': 36,
+                }) }}
+
                 {{ f.textarea('description', __('general.description'), {
                     'value': f.formData('description', location ? location.description : ''),
                     'rows': 5,

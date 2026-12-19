@@ -17,6 +17,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * @property int                               $id
  * @property string                            $name
+ * @property string|null                       $schedule_guid
  * @property string|null                       $map_url
  * @property string|null                       $description
  * @property string|null                       $dect
@@ -29,6 +30,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *
  * @method static QueryBuilder|Location[] whereId($value)
  * @method static QueryBuilder|Location[] whereName($value)
+ * @method static QueryBuilder|Location[] whereScheduleGuid($value)
  * @method static QueryBuilder|Location[] whereMapUrl($value)
  * @method static QueryBuilder|Location[] whereDect($value)
  * @method static QueryBuilder|Location[] whereDescription($value)
@@ -44,14 +46,16 @@ class Location extends BaseModel
 
     /** @var array<string, null> default attributes */
     protected $attributes = [ // phpcs:ignore
-        'map_url'     => null,
-        'description' => null,
-        'dect'        => null,
+        'schedule_guid' => null,
+        'map_url'       => null,
+        'description'   => null,
+        'dect'          => null,
     ];
 
     /** @var array<string> */
     protected $fillable = [ // phpcs:ignore
         'name',
+        'schedule_guid',
         'dect',
         'map_url',
         'description',

@@ -55,6 +55,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 #[CoversMethod(ScheduleController::class, 'eventFromScheduleShift')]
 #[CoversMethod(ScheduleController::class, 'getAllLocations')]
 #[CoversMethod(ScheduleController::class, 'createLocation')]
+#[CoversMethod(ScheduleController::class, 'findLocation')]
 #[CoversMethod(ScheduleController::class, 'createEvent')]
 #[CoversMethod(ScheduleController::class, 'updateEvent')]
 #[AllowMockObjectsWithoutExpectations]
@@ -408,6 +409,34 @@ class ScheduleControllerTest extends ControllerTestCase
         // Another import should change nothing
         $response = $controller->importSchedule($request);
         $this->assertEquals($this->response, $response);
+    }
+
+    public function testImportScheduleMatchesRoomsAndLocationsByGuid(): void
+    {
+        $this->setScheduleResponses([
+            new Response(file_get_contents($this->scheduleFile)),
+            new Response(file_get_contents($this->scheduleFile)),
+        ]);
+        $this->setExpects($this->redirect, 'to', ['/admin/schedule'], $this->response, $this->exactly(2));
+
+        $request = Request::create('', 'POST')
+            ->withAttribute('schedule_id', $this->schedule->id);
+
+        /** @var ScheduleController $controller */
+        $controller = $this->app->make(ScheduleController::class);
+        $controller->importSchedule($request);
+
+        /** @var Location $thirdRoom */
+        $thirdRoom = Location::whereScheduleGuid('00000000-0000-4000-8000-000000000002')->first();
+        $this->assertNotNull($thirdRoom);
+        $locationCount = Location::count();
+
+        $thirdRoom->name = 'Renamed Room';
+        $thirdRoom->save();
+        $controller->importSchedule($request);
+
+        $this->assertEquals($locationCount, Location::count());
+        $this->assertEquals('Renamed Room', $thirdRoom->fresh()->name);
     }
 
     public function testImportScheduleError(): void

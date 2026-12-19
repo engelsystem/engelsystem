@@ -932,6 +932,12 @@ msgstr "Required angels (on schedule import or copy)"
 msgid "location.map_url.info"
 msgstr "The map will be embedded on the location page as an iframe."
 
+msgid "location.schedule_guid"
+msgstr "Schedule GUID"
+
+msgid "location.schedule_guid.info"
+msgstr "GUID of the room for the schedule import. The location will be matched by it."
+
 msgid "location.create.title"
 msgstr "Create location"
 

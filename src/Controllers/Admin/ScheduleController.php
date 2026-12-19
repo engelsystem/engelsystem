@@ -251,13 +251,12 @@ class ScheduleController extends BaseController
         }
 
         $locations = $this->getAllLocations();
+
         foreach ($newEvents as $event) {
             $this->createEvent(
                 $event,
                 $shiftType,
-                $locations
-                    ->where('name', $event->getRoom()->getName())
-                    ->first(),
+                self::findLocation($locations, $event->getRoom()),
                 $schedule
             );
         }
@@ -266,9 +265,7 @@ class ScheduleController extends BaseController
             $this->updateEvent(
                 $event,
                 $shiftType,
-                $locations
-                    ->where('name', $event->getRoom()->getName())
-                    ->first(),
+                self::findLocation($locations, $event->getRoom()),
                 $schedule
             );
         }
@@ -286,6 +283,7 @@ class ScheduleController extends BaseController
     {
         $location = new Location();
         $location->name = $room->getName();
+        $location->schedule_guid = $room->getGuid();
         $location->save();
 
         $this->log->info('Created schedule location "{location}"', ['location' => $room->getName()]);
@@ -446,7 +444,7 @@ class ScheduleController extends BaseController
         $allLocations = $this->getAllLocations();
 
         foreach ($scheduleRooms as $room) {
-            if ($allLocations->where('name', $room->getName())->count()) {
+            if (self::findLocation($allLocations, $room)) {
                 continue;
             }
 
@@ -479,7 +477,7 @@ class ScheduleController extends BaseController
 
         foreach ($schedule->getDays() as $day) {
             foreach ($day->getRooms() as $room) {
-                if (!$scheduleModel->activeLocations->where('name', $room->getName())->count()) {
+                if (!self::findLocation($scheduleModel->activeLocations, $room)) {
                     continue;
                 }
 
@@ -503,8 +501,7 @@ class ScheduleController extends BaseController
             $guid = $scheduleShift->guid;
             $shift = $scheduleShift->shift;
             $event = $scheduleEvents[$guid];
-            /** @var Location $location */
-            $location = $locations->where('name', $event->getRoom()->getName())->first();
+            $location = self::findLocation($locations, $event->getRoom());
 
             if (
                 $shift->title != $event->getTitle()
@@ -566,6 +563,19 @@ class ScheduleController extends BaseController
         }
 
         return $schedule;
+    }
+
+    /**
+     * Find location by the rooms schedule guid first so locations can be renamed, falls back to finding by name
+     *
+     * @param Location[]|Collection $locations
+     */
+    protected static function findLocation(Collection $locations, Room $room): ?Location
+    {
+        $guid = $room->getGuid();
+        $locationByGuid = $guid ? $locations->firstWhere('schedule_guid', $guid) : null;
+
+        return $locationByGuid ?? $locations->firstWhere('name', $room->getName());
     }
 
     /**
