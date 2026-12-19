@@ -41,12 +41,12 @@ function admin_user()
     }
 
     $user_id = $request->input('id');
-    if (!$request->has('action') || !$request->isMethod('POST')) {
-        $user_source = User::findOrFail($user_id);
-        if ($user->getHighestGroup()->id < $user_source->getHighestGroup()?->id) {
-            throw new HttpForbidden();
-        }
+    $user_source = User::findOrFail($user_id);
+    if ($user->getHighestGroup()->id < $user_source->getHighestGroup()?->id) {
+        throw new HttpForbidden();
+    }
 
+    if (!$request->has('action') || !$request->isMethod('POST')) {
         $html .= __('Here you can change the user entry. Under the item \'Arrived\' the angel is marked as present, a yes at Active means that the angel was active.');
         if ($goodie_enabled && $user_goodie_edit) {
             $html .= ' ' . __('If the angel is active, it can claim a goodie. If goodie is set to \'Yes\', the angel already got their goodie.');
@@ -296,13 +296,11 @@ function admin_user()
     } else {
         switch ($request->input('action')) {
             case 'save_groups':
-                /** @var User $angel */
-                $angel = User::findOrFail($user_id);
-                if ($angel->id != $user->id || auth()->can('admin_groups')) {
+                if ($user_source->id != $user->id || auth()->can('admin_groups')) {
                     /** @var Group $my_highest_group */
                     $my_highest_group = $user->getHighestGroup();
                     /** @var Group $angel_highest_group */
-                    $angel_highest_group = $angel->getHighestGroup();
+                    $angel_highest_group = $user_source->getHighestGroup();
 
                     if (
                         $my_highest_group
@@ -311,7 +309,7 @@ function admin_user()
                             || ($my_highest_group->id >= $angel_highest_group->id)
                         )
                     ) {
-                        $groups_source = changeableGroups($my_highest_group->id, $angel->id);
+                        $groups_source = changeableGroups($my_highest_group->id, $user_source->id);
                         $groups = [];
                         $groupList = [];
                         foreach ($groups_source as $group) {
@@ -327,7 +325,7 @@ function admin_user()
                         $defaultGroup = auth()->getDefaultRole();
                         if (
                             !in_array($defaultGroup, $groupsRequest)
-                            && $angel->groups->where('id', $defaultGroup)->count()
+                            && $user_source->groups->where('id', $defaultGroup)->count()
                         ) {
                             if (!auth()->can('admin_groups') && !config('default_group_removable')) {
                                 $html .= error(__('You cannot remove the default group.'), true);
@@ -340,17 +338,17 @@ function admin_user()
                             }
                         }
 
-                        $angel->groups()->detach();
+                        $user_source->groups()->detach();
                         $user_groups_info = [];
                         foreach ($groupsRequest as $group) {
                             if (in_array($group, $groupList)) {
                                 $group = $groups[$group];
-                                $angel->groups()->attach($group);
+                                $user_source->groups()->attach($group);
                                 $user_groups_info[] = $group->name;
                             }
                         }
                         engelsystem_log(
-                            'Set groups of ' . User_Nick_render($angel, true) . ' to: '
+                            'Set groups of ' . User_Nick_render($user_source, true) . ' to: '
                             . join(', ', $user_groups_info)
                         );
                         $html .= success(__('User groups saved.'), true);
