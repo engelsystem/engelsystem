@@ -851,6 +851,11 @@ return [
                     'type' => 'static',
                     'default' => [
                         // Index 1 loads theme1.scss etc.
+                        23 => [
+                            'name' => 'Engelsystem 40c3 (2026)',
+                            'type' => 'dark',
+                            'navbar_classes' => 'navbar-dark',
+                        ],
                         21 => [
                             'name' => 'Engelsystem 39c3 (2025)',
                             'type' => 'dark',
