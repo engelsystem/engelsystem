@@ -1,0 +1,62 @@
+{% extends 'layouts/app.twig' %}
+{% import 'macros/base.twig' as m %}
+{% import 'macros/form.twig' as f %}
+
+{% block title %}{{ __('oauth2.clients') }}{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>
+            {{ block('title') }}
+            {{ m.add(url('/admin/oauth2-clients/edit')) }}
+        </h1>
+
+        {% include 'layouts/parts/messages.twig' %}
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>{{ __('general.name') }}</th>
+                    <th>{{ __('oauth2.client.identifier') }}</th>
+                    <th>{{ __('oauth2.client.angel_types') }}</th>
+                    <th>{{ __('oauth2.client.active') }}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ client.name }}</td>
+                        <td><code>{{ client.identifier }}</code></td>
+                        <td>
+                            {% for angel_type in client.angelTypes %}
+                                <span class="badge bg-secondary">{{ angel_type.name }}</span>
+                            {% else %}
+                                <span class="text-muted">{{ __('oauth2.client.all_users') }}</span>
+                            {% endfor %}
+                        </td>
+                        <td>{{ m.iconBool(client.active) }}</td>
+                        <td>
+                            <div class="d-flex ms-auto">
+                                {{ m.edit(url('/admin/oauth2-clients/edit/' ~ client.id)) }}
+                                <form action="{{ url('/admin/oauth2-clients/edit/' ~ client.id) }}" method="post" class="ps-1">
+                                    {{ csrf() }}
+                                    {{ f.delete(null, {
+                                        'size': 'sm',
+                                        'confirm_title': __('oauth2.client.delete.title', [client.name[:40]|e]),
+                                    }) }}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">{{ __('oauth2.clients.none') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

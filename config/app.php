@@ -40,6 +40,7 @@ return [
         \Engelsystem\Helpers\DumpServerServiceProvider::class,
         \Engelsystem\Helpers\UuidServiceProvider::class,
         \Engelsystem\Controllers\Api\UsesAuthServiceProvider::class,
+        \Engelsystem\OAuth2Server\OAuth2ServerServiceProvider::class,
 
         // Plugins
         \Engelsystem\Plugins\PluginServiceProvider::class,
@@ -828,6 +829,46 @@ return [
                         ],
                         */
                     ],
+                    'hidden' => true,
+                ],
+                // OAuth2 server to log in to other applications with the Engelsystem account
+                // OpenID Connect (the openid scope and /.well-known/openid-configuration) requires the url to be set
+                'oauth2_server.enabled' => [
+                    'type' => 'boolean',
+                    'default' => false,
+                    'env' => 'OAUTH2_SERVER_ENABLED',
+                    'hidden' => true,
+                ],
+                // RSA key files, absolute or relative to the Engelsystem directory, permissions must be 600 or 660
+                // openssl genrsa -out storage/oauth-private.key 2048
+                'oauth2_server.private_key' => [
+                    'type' => 'string',
+                    'env' => 'OAUTH2_PRIVATE_KEY',
+                    'hidden' => true,
+                ],
+                // openssl rsa -in storage/oauth-private.key -pubout -out storage/oauth-public.key
+                'oauth2_server.public_key' => [
+                    'type' => 'string',
+                    'env' => 'OAUTH2_PUBLIC_KEY',
+                    'hidden' => true,
+                ],
+                // Encrypts authorization codes and refresh tokens
+                // php -r 'echo bin2hex(random_bytes(32));'
+                'oauth2_server.encryption_key' => [
+                    'type' => 'password',
+                    'env' => 'OAUTH2_ENCRYPTION_KEY',
+                    'hidden' => true,
+                ],
+                'oauth2_server.access_token_ttl' => [
+                    'type' => 'number',
+                    'default' => 60 * 60,
+                    'env' => 'OAUTH2_ACCESS_TOKEN_TTL',
+                    'hidden' => true,
+                ],
+                'oauth2_server.refresh_token_ttl' => [
+                    'type' => 'number',
+                    'default' => 60 * 60 * 24 * 30, # 30 days
+                    'env' => 'OAUTH2_REFRESH_TOKEN_TTL',
                     'hidden' => true,
                 ],
                 'tshirt_sizes' => [
