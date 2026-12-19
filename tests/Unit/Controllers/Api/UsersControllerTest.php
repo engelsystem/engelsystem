@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Engelsystem\Test\Unit\Controllers\Api;
 
+use Engelsystem\Controllers\Api\OwnAuth;
 use Engelsystem\Controllers\Api\Resources\UserAngelTypeReferenceResource;
 use Engelsystem\Controllers\Api\Resources\UserDetailResource;
 use Engelsystem\Controllers\Api\Resources\UserResource;
@@ -23,6 +24,7 @@ use Engelsystem\Models\Worklog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\MockObject\MockObject;
 
 #[CoversMethod(UsersController::class, 'index')]
 #[CoversMethod(UsersController::class, 'user')]
@@ -32,6 +34,7 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(UserAngelTypeReferenceResource::class, 'toArray')]
 #[CoversMethod(UsersController::class, 'worklogs')]
 #[CoversMethod(WorklogResource::class, 'toArray')]
+#[CoversMethod(OwnAuth::class, 'hasPermission')]
 #[AllowMockObjectsWithoutExpectations]
 class UsersControllerTest extends ApiBaseControllerTestCase
 {
@@ -236,5 +239,30 @@ class UsersControllerTest extends ApiBaseControllerTestCase
 
         $this->expectException(ModelNotFoundException::class);
         $controller->worklogs($request);
+    }
+
+    public function testHasPermissionSelfWithApiOwn(): void
+    {
+        $user = User::factory()->create();
+
+        /** @var Authenticator|MockObject $auth */
+        $auth = $this->createMock(Authenticator::class);
+        $auth->method('user')->willReturn($user);
+        $auth->method('can')->with('api.own')->willReturn(true);
+
+        $controller = new UsersController(new Response());
+        $controller->setAuth($auth);
+        $request = (new Request())->withAttribute('user_id', 'self');
+
+        $this->assertTrue($controller->hasPermission($request, 'user'));
+        $this->assertTrue($controller->hasPermission($request, 'worklogs'));
+    }
+
+    public function testHasPermissionFallsThroughForUnrelatedMethods(): void
+    {
+        $controller = new UsersController(new Response());
+        $request = new Request();
+
+        $this->assertNull($controller->hasPermission($request, 'index'));
     }
 }

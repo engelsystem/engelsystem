@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Engelsystem\Test\Unit\Controllers\Api;
 
+use Engelsystem\Controllers\Api\OwnAuth;
 use Engelsystem\Controllers\Api\Resources\ShiftResource;
 use Engelsystem\Controllers\Api\Resources\ShiftTypeResource;
 use Engelsystem\Controllers\Api\Resources\ShiftWithEntriesResource;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\MockObject\MockObject;
 
 #[CoversMethod(ShiftsController::class, 'entriesByLocation')]
 #[CoversMethod(ShiftsController::class, 'shiftEntriesResponse')]
@@ -36,6 +38,7 @@ use PHPUnit\Framework\Attributes\CoversMethod;
 #[CoversMethod(ShiftsController::class, 'entriesByAngeltype')]
 #[CoversMethod(ShiftsController::class, 'entriesByShiftType')]
 #[CoversMethod(ShiftsController::class, 'entriesByUser')]
+#[CoversMethod(OwnAuth::class, 'hasPermission')]
 #[AllowMockObjectsWithoutExpectations]
 class ShiftsControllerTest extends ApiBaseControllerTestCase
 {
@@ -235,6 +238,22 @@ class ShiftsControllerTest extends ApiBaseControllerTestCase
 
         $this->expectException(ModelNotFoundException::class);
         $controller->entriesByUser($request);
+    }
+
+    public function testHasPermissionSelfWithApiOwn(): void
+    {
+        $user = User::factory()->create();
+
+        /** @var Authenticator|MockObject $auth */
+        $auth = $this->createMock(Authenticator::class);
+        $auth->method('user')->willReturn($user);
+        $auth->method('can')->with('api.own')->willReturn(true);
+
+        $controller = new ShiftsController(new Response());
+        $controller->setAuth($auth);
+        $request = (new Request())->withAttribute('user_id', 'self');
+
+        $this->assertTrue($controller->hasPermission($request, 'entriesByUser'));
     }
 
     public function setUp(): void
