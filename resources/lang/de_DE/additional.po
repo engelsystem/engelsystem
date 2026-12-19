@@ -112,6 +112,12 @@ msgstr "Das Programm wurde erfolgreich gelöscht."
 msgid "shifts.filter.toggle"
 msgstr "Zusätzliche Filter verstecken/anzeigen"
 
+msgid "shifts.tag.exclude"
+msgstr "Schichten mit diesem Tag ausblenden"
+
+msgid "shifts.tag.include"
+msgstr "Nur Schichten mit diesem Tag anzeigen"
+
 msgid "shifts.toggle.title"
 msgstr "Mehr / weniger anzeigen"
 

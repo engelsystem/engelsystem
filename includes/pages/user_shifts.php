@@ -369,7 +369,8 @@ function view_user_shifts()
         $tags .= ' '
             . coloredBadge(
                 $tag->color,
-                '<a class="text-reset text-decoration-none" href="' . $toggleUrl . '">'
+                '<a class="text-reset text-decoration-none" href="' . $toggleUrl . '"'
+                . ' title="' . __($isIncluded ? 'shifts.tag.exclude' : 'shifts.tag.include') . '">'
                 . ($isIncluded ? '+' : '−') . ' ' . $name
                 . '</a> '
                 . '<a class="text-reset text-decoration-none" href="' . $removeUrl . '">×</a>'
