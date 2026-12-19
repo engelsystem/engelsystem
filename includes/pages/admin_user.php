@@ -42,11 +42,11 @@ function admin_user()
 
     $user_id = $request->input('id');
     $user_source = User::findOrFail($user_id);
-    if ($user->getHighestGroup()->id < $user_source->getHighestGroup()?->id) {
-        throw new HttpForbidden();
-    }
+    $editAllowed = $user->getHighestGroup()->id >= $user_source->getHighestGroup()?->id;
 
     if (!$request->has('action') || !$request->isMethod('POST')) {
+        $formDisable = $editAllowed ? '' : ' disabled';
+
         $html .= __('Here you can change the user entry. Under the item \'Arrived\' the angel is marked as present, a yes at Active means that the angel was active.');
         if ($goodie_enabled && $user_goodie_edit) {
             $html .= ' ' . __('If the angel is active, it can claim a goodie. If goodie is set to \'Yes\', the angel already got their goodie.');
@@ -62,11 +62,11 @@ function admin_user()
         $html .= '<table>' . "\n";
         $html .= '  <tr><td>' . __('general.nick') . '</td><td>'
             . '<input size="40" name="nick" value="' . htmlspecialchars($user_source->name)
-            . '" class="form-control" maxlength="24" ' . ($user_nick_edit ? '' : 'disabled') . '>'
+            . '" class="form-control" maxlength="24"' . ($user_nick_edit && $editAllowed ? '' : ' disabled') . '>'
             . '</td></tr>' . "\n";
         if (config('enable_pronoun')) {
             $html .= '  <tr><td>' . __('settings.profile.pronoun') . '</td><td>'
-                . '<input size="40" name="pronoun" value="' . htmlspecialchars((string) $user_source->personalData->pronoun) . '" class="form-control" maxlength="15">'
+                . '<input size="40" name="pronoun" value="' . htmlspecialchars((string) $user_source->personalData->pronoun) . '" class="form-control" maxlength="15"' . $formDisable . '>'
                 . '</td></tr>' . "\n";
         }
         $html .= '  <tr><td>' . __('Last login') . '</td><td><p class="help-block">'
@@ -74,23 +74,23 @@ function admin_user()
             . '</p></td></tr>' . "\n";
         if (config('enable_full_name')) {
             $html .= '  <tr><td>' . __('settings.profile.firstname') . '</td><td>'
-                . '<input size="40" name="first_name" value="' . htmlspecialchars((string) $user_source->personalData->first_name) . '" class="form-control" maxlength="64">'
+                . '<input size="40" name="first_name" value="' . htmlspecialchars((string) $user_source->personalData->first_name) . '" class="form-control" maxlength="64"' . $formDisable . '>'
                 . '</td></tr>' . "\n";
             $html .= '  <tr><td>' . __('settings.profile.lastname') . '</td><td>'
-                . '<input size="40" name="last_name" value="' . htmlspecialchars((string) $user_source->personalData->last_name) . '" class="form-control" maxlength="64">'
+                . '<input size="40" name="last_name" value="' . htmlspecialchars((string) $user_source->personalData->last_name) . '" class="form-control" maxlength="64"' . $formDisable . '>'
                 . '</td></tr>' . "\n";
         }
         $html .= '  <tr><td>' . __('settings.profile.mobile') . '</td><td>'
-            . '<input type= "tel" size="40" name="mobile" value="' . htmlspecialchars((string) $user_source->contact->mobile) . '" class="form-control" maxlength="40">'
+            . '<input type= "tel" size="40" name="mobile" value="' . htmlspecialchars((string) $user_source->contact->mobile) . '" class="form-control" maxlength="40"' . $formDisable . '>'
             . '</td></tr>' . "\n";
         if (config('enable_dect')) {
             $html .= '  <tr><td>' . __('general.dect') . '</td><td>'
-                . '<input size="40" name="dect" value="' . htmlspecialchars((string) $user_source->contact->dect) . '" class="form-control" maxlength="40">'
+                . '<input size="40" name="dect" value="' . htmlspecialchars((string) $user_source->contact->dect) . '" class="form-control" maxlength="40"' . $formDisable . '>'
                 . '</td></tr>' . "\n";
         }
         if ($user_source->settings->email_human) {
             $html .= '  <tr><td>' . __('general.email') . '</td><td>'
-                . '<input type="email" size="40" name="mail" value="' . htmlspecialchars($user_source->email) . '" class="form-control" maxlength="254">'
+                . '<input type="email" size="40" name="mail" value="' . htmlspecialchars($user_source->email) . '" class="form-control" maxlength="254"' . $formDisable . '>'
                 . '</td></tr>' . "\n";
         }
         if ($goodie_tshirt && $user_goodie_edit) {
@@ -100,7 +100,8 @@ function admin_user()
                     'shirt_size',
                     $tshirt_sizes,
                     $user_source->personalData->shirt_size,
-                    __('form.select_placeholder')
+                    __('form.select_placeholder'),
+                    !$editAllowed,
                 )
                 . '</td></tr>' . "\n";
         }
@@ -113,7 +114,7 @@ function admin_user()
             . __('user.info.hint')
             . '"></span>'
             . '</td><td>'
-            . '<textarea cols="40" rows="" name="userInfo" class="form-control">'
+            . '<textarea cols="40" rows="" name="userInfo" class="form-control"' . $formDisable . '>'
             . htmlspecialchars((string) $user_source->state->user_info)
             . '</textarea>'
             . '</td></tr>' . "\n";
@@ -126,7 +127,7 @@ function admin_user()
 
         if ($confirmation->confirmationAvailable()) {
             $html .= '  <tr><td>' . __('settings.email.confirmation') . '</td><td>' . "\n";
-            $html .= $user_source->settings->email_human
+            $html .= $user_source->settings->email_human && $editAllowed
                 ? html_options('email_confirmed', $options, $user_source->state->email_confirmed)
                 : icon_bool($user_source->state->email_confirmed);
             $html .= '</td></tr>' . "\n";
@@ -134,14 +135,14 @@ function admin_user()
 
         // Arrived?
         $html .= '  <tr><td>' . __('user.arrived') . '</td><td>' . "\n";
-        $html .= $admin_arrive
+        $html .= $admin_arrive && $editAllowed
             ? html_options('arrive', $options, $user_source->state->arrived)
             : icon_bool($user_source->state->arrived);
         $html .= '</td></tr>' . "\n";
 
         // Active?
         $html .= '  <tr><td>' . __('user.active') . '</td><td>' . "\n";
-        $html .= $user_goodie_edit
+        $html .= $user_goodie_edit && $editAllowed
             ? html_options('active', $options, $user_source->state->active)
             : icon_bool($user_source->state->active);
         $html .= '</td></tr>' . "\n";
@@ -149,7 +150,7 @@ function admin_user()
         // Forced active?
         if (config('enable_force_active')) {
             $html .= '  <tr><td>' . __('Force active') . '</td><td>' . "\n";
-            $html .= auth()->can('user.fa.edit')
+            $html .= auth()->can('user.fa.edit') && $editAllowed
                 ? html_options('force_active', $options, $user_source->state->force_active)
                 : icon_bool($user_source->state->force_active);
             if ($user_source->state->force_active) {
@@ -161,7 +162,7 @@ function admin_user()
         // Forced food?
         if (config('enable_force_food')) {
             $html .= '  <tr><td>' . __('Force food') . '</td><td>' . "\n";
-            $html .= auth()->can('user.ff.edit')
+            $html .= auth()->can('user.ff.edit') && $editAllowed
                 ? html_options('force_food', $options, $user_source->state->force_food)
                 : icon_bool($user_source->state->force_food);
             if ($user_source->state->force_food) {
@@ -177,7 +178,7 @@ function admin_user()
                 $html .= '  <tr><td>'
                     . __('goodie.reserved')
                     . '</td><td>' . "\n";
-                $html .= $user_goodie_edit
+                $html .= $user_goodie_edit && $editAllowed
                     ? html_options('reserved_goodie', $options, $user_source->state->reserved_goodie)
                     : icon_bool($user_source->state->reserved_goodie);
                 if ($user_source->state->reserved_goodie) {
@@ -190,7 +191,7 @@ function admin_user()
             $html .= '  <tr><td>'
                 . __('Goodie')
                 . '</td><td>' . "\n";
-            $html .= $user_goodie_edit
+            $html .= $user_goodie_edit && $editAllowed
                 ? html_options('goodie', $options, $user_source->state->got_goodie)
                 : icon_bool($user_source->state->got_goodie);
             if ($user_source->state->got_goodie) {
@@ -203,37 +204,39 @@ function admin_user()
 
         $html .= '</td></tr>' . "\n";
         $html .= '</table>' . "\n" . '<br>' . "\n";
-        $html .= '<button type="submit" class="btn btn-primary">'
+        $html .= '<button type="submit" class="btn btn-primary"' . $formDisable . '>'
             . icon('save') . __('form.save') . '</button>' . "\n";
         $html .= '</form>';
 
         $html .= '<hr>';
 
-        $html .= __('Here you can reset the password of this angel:');
+        if ($editAllowed) {
+            $html .= __('Here you can reset the password of this angel:');
 
-        $html .= '<form id="change_password" action="'
-            . url('/admin-user', ['action' => 'change_pw', 'id' => $user_id])
-            . '" method="post">' . "\n";
-        $html .= form_csrf();
-        $html .= '<table>' . "\n";
-        $html .= '  <tr><td>' . __('settings.password')
-            . ' <span class="bi bi-info-circle-fill text-info" data-bs-toggle="tooltip" title="'
-            . __('password.minimal_length', [config('password_min_length')]) . '"></span>'
-            . '</td><td>'
-            . '<input type="password" size="40" name="new_pw" value="" class="form-control" autocomplete="new-password">'
-            . '</td></tr>' . "\n";
-        $html .= '  <tr><td>' . __('password.reset.confirm') . '</td><td>'
-            . '<input type="password" size="40" name="new_pw2" value="" class="form-control" autocomplete="new-password">'
-            . '</td></tr>' . "\n";
+            $html .= '<form id="change_password" action="'
+                . url('/admin-user', ['action' => 'change_pw', 'id' => $user_id])
+                . '" method="post">' . "\n";
+            $html .= form_csrf();
+            $html .= '<table>' . "\n";
+            $html .= '  <tr><td>' . __('settings.password')
+                . ' <span class="bi bi-info-circle-fill text-info" data-bs-toggle="tooltip" title="'
+                . __('password.minimal_length', [config('password_min_length')]) . '"></span>'
+                . '</td><td>'
+                . '<input type="password" size="40" name="new_pw" value="" class="form-control" autocomplete="new-password">'
+                . '</td></tr>' . "\n";
+            $html .= '  <tr><td>' . __('password.reset.confirm') . '</td><td>'
+                . '<input type="password" size="40" name="new_pw2" value="" class="form-control" autocomplete="new-password">'
+                . '</td></tr>' . "\n";
 
-        $html .= '</table>' . "\n" . '<br>' . "\n";
+            $html .= '</table>' . "\n" . '<br>' . "\n";
 
-        $html .= '<div class="row justify-content-start">';
-        $html .= '<div class="col-sm-auto">';
-        $html .= '<button type="submit" form="change_password" class="btn btn-primary">'
-            . icon('save') . __('form.save') . '</button>' . "\n";
-        $html .= '</div>';
-        $html .= '</form>';
+            $html .= '<div class="row justify-content-start">';
+            $html .= '<div class="col-sm-auto">';
+            $html .= '<button type="submit" form="change_password" class="btn btn-primary">'
+                . icon('save') . __('form.save') . '</button>' . "\n";
+            $html .= '</div>';
+            $html .= '</form>';
+        }
         $html .= '<form id="send_password_mail" class="col-sm-auto" action="'
             . url('/users/' . $user_id . '/password/reset')
             . '" method="post">' . "\n";
@@ -243,7 +246,9 @@ function admin_user()
             . __('password.recovery.send')
             . '</button>';
         $html .= '</form>';
-        $html .= '</div>';
+        if ($editAllowed) {
+            $html .= '</div>';
+        }
 
         $html .= '<hr>';
 
@@ -293,7 +298,7 @@ function admin_user()
 
             $html .= '<hr>';
         }
-    } else {
+    } elseif ($editAllowed) {
         switch ($request->input('action')) {
             case 'save_groups':
                 if ($user_source->id != $user->id || auth()->can('admin_groups')) {
@@ -497,6 +502,8 @@ function admin_user()
                 }
                 break;
         }
+    } else {
+        throw new HttpForbidden();
     }
 
     $link = back_button(url('/users', ['action' => 'view', 'user_id' => $user_id]));

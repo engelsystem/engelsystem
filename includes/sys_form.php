@@ -387,9 +387,9 @@ function html_options($name, $options, $selected = '')
  * @param string   $selectText
  * @return string
  */
-function html_select_key($dom_id, $name, $rows, $selected, $selectText = '')
+function html_select_key($dom_id, $name, $rows, $selected, $selectText = '', bool $disabled = false)
 {
-    $html = '<select class="form-control" id="' . $dom_id . '" name="' . $name . '">';
+    $html = '<select class="form-control" id="' . $dom_id . '" name="' . $name . '"' . ($disabled ? ' disabled' : '') . '>';
     if (!empty($selectText)) {
         $html .= '<option value="">' . $selectText . '</option>';
     }
