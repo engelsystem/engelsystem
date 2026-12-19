@@ -30,6 +30,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property boolean                           $hide_on_shift_view # Hide from shift page
  *
  * @property-read Collection|NeededAngelType[] $neededBy
+ * @property-read Collection|OAuth2Client[]    $oauth2Clients
  * @property-read UserAngelType                $pivot
  * @property-read Collection|ShiftEntry[]      $shiftEntries
  * @property-read Collection|User[]            $userAngelTypes
@@ -102,6 +103,16 @@ class AngelType extends BaseModel
     public function neededBy(): HasMany
     {
         return $this->hasMany(NeededAngelType::class);
+    }
+
+    public function oauth2Clients(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            OAuth2Client::class,
+            'oauth2_client_angel_type',
+            'angel_type_id',
+            'oauth2_client_id'
+        );
     }
 
     public function shiftEntries(): HasMany
