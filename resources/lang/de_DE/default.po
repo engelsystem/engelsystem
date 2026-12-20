@@ -556,6 +556,12 @@ msgstr "Reservierte Goodies"
 msgid "Arrive angels"
 msgstr "Ankommende Engel"
 
+msgid "You can search for angels above."
+msgstr "Du kannst oben nach Engeln suchen."
+
+msgid "Show all"
+msgstr "Alle anzeigen"
+
 msgid "Reset done. Angel has not arrived."
 msgstr "Zurückgesetzt. Engel ist nicht angekommen."
 
