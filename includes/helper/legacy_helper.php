@@ -12,7 +12,7 @@ function theme_id(): int
     /** @var Globals $globals */
     $globals = app(Globals::class);
     $globals = $globals->getGlobals();
-    return $globals['themeId'];
+    return (int) $globals['themeId'];
 }
 
 function theme(): array
