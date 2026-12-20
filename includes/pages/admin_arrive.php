@@ -29,6 +29,10 @@ function admin_arrive()
         $search = strip_request_item('search');
         $search = trim($search);
     }
+    if ($request->has('reset')) {
+        $search = '';
+        $exactSearch = false;
+    }
 
     if ($admin_arrive) {
         $action = $request->get('action');
@@ -84,7 +88,9 @@ function admin_arrive()
     }
 
     /** @var User[] $users */
-    $users = User::with(['personalData', 'state', 'contact'])->orderBy('name')->get();
+    $users = $request->isMethod('post')
+        ? User::with(['personalData', 'state', 'contact'])->orderBy('name')->get()
+        : [];
     $arrival_count_at_day = [];
     $planned_arrival_count_at_day = [];
     $planned_departure_count_at_day = [];
@@ -236,9 +242,10 @@ function admin_arrive()
             div('row mb-3 align-items-center', [
                 div('col-sm-auto', [form_submit('submit', icon('search') . __('form.search'), '', false)]),
                 div('col', [form_checkbox('exact', __('form.exact_match'), $exactSearch)]),
+                div('col-sm-auto', [form_submit('reset', icon('arrow-counterclockwise') . __('Show all'), '', false, 'secondary')]),
             ]),
         ], url('/admin-arrive')),
-        table(array_merge(
+        $request->isMethod('post') ? table(array_merge(
             ['name' => __('general.name'),],
             ($admin_arrive ? ['rendered_planned_arrival_date' => __('Planned arrival')] : []),
             ['arrived' => __('Arrived')],
@@ -247,7 +254,7 @@ function admin_arrive()
                 'rendered_planned_departure_date' => __('Planned departure'),
                 'actions' => __('general.actions'),
             ] : [])
-        ), $users_matched),
+        ), $users_matched) : info(__('You can search for angels above.'), true),
         div('row', $admin_arrive ? [
             div('col-md-4', [
                 heading(__('Planned arrival statistics'), 3),
