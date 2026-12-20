@@ -1,7 +1,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.2.0-beta
+  version: 0.3.0-beta
   title: Engelsystem
   description: >
     This API is as stable as a **beta** version might be.
@@ -100,7 +100,45 @@ components:
         restricted:
           type: boolean
           example: false
-          description: True if the angel type requires an introduction
+          description: True if the angel type requires an introduction, replaced by requirements.introduction
+          deprecated: true
+        shift:
+          type: object
+          properties:
+            self_signup:
+              type: boolean
+              example: true
+              description: True if shift self-signup is allowed for this angel type
+        requirements:
+          type: object
+          properties:
+            introduction:
+              type: boolean
+              example: true
+              description: True if the angel type requires an introduction (joining is restricted)
+            drivers_license:
+              type: boolean
+              example: false
+              description: True if the angel type requires a drivers license
+            ifsg_certificate:
+              type: boolean
+              example: false
+              description: True if the angel type requires a health instruction
+        display:
+          type: object
+          properties:
+            registration:
+              type: boolean
+              example: true
+              description: True if the angel type is shown at registration
+            shift_view:
+              type: boolean
+              example: true
+              description: True if the angel type is shown in the shift view
+            dashboard:
+              type: boolean
+              example: true
+              description: True if the angel type is shown on the dashboard
         contact:
           allOf:
             - $ref: '#/components/schemas/ContactName'
@@ -158,26 +196,26 @@ components:
       allOf:
         - type: object
           properties:
-              user:
-                $ref: '#/components/schemas/Reference'
+            user:
+              $ref: '#/components/schemas/Reference'
           required:
             - user
         - $ref: '#/components/schemas/UserAngelTypeRelation'
     UserAngelTypeRelation:
-        properties:
-          confirmed:
-            type: boolean
-            example: true
-            description: >
-              If the user is confirmed
-              (either by the angel type not requiring confirmation, being a supporter or being confirmed by one).
-          supporter:
-            type: boolean
-            example: false
-            description: If the user is a supporter of the angel type.
-        required:
-          - confirmed
-          - supporter
+      properties:
+        confirmed:
+          type: boolean
+          example: true
+          description: >
+            If the user is confirmed
+            (either by the angel type not requiring confirmation, being a supporter or being confirmed by one).
+        supporter:
+          type: boolean
+          example: false
+          description: If the user is a supporter of the angel type.
+      required:
+        - confirmed
+        - supporter
     News:
       type: object
       properties:
@@ -1000,7 +1038,7 @@ paths:
         '200':
           description: Ok
           content:
-            application/json: {}
+            application/json: { }
         '401':
           $ref: '#/components/responses/UnauthorizedError'
         '403':

@@ -20,6 +20,19 @@ class AngelTypeResource extends BasicResource
             'name' => $this->model->name,
             'description' => $this->model->description,
             'restricted' => $this->model->restricted,
+            'shift' => [
+                'self_signup' => $this->model->shift_self_signup,
+            ],
+            'requirements' => [
+                'introduction' => $this->model->restricted,
+                'drivers_license' => $this->model->requires_driver_license,
+                'ifsg_certificate' => $this->model->requires_ifsg_certificate,
+            ],
+            'display' => [
+                'registration' => !$this->model->hide_register,
+                'shift_view' => !$this->model->hide_on_shift_view,
+                'dashboard' => $this->model->show_on_dashboard,
+            ],
             'contact' => [
                 'name' => $this->model->contact_name,
                 'email' => $this->model->contact_email,

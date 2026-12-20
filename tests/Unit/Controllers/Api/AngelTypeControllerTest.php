@@ -39,16 +39,34 @@ class AngelTypeControllerTest extends ApiBaseControllerTestCase
         $data = json_decode($response->getContent(), true);
         $this->assertArrayHasKey('data', $data);
         $this->assertCount(3, $data['data']);
-        $this->assertCount(1, collect($data['data'])->filter(function ($item) use ($items) {
-            $first = $items->first();
-            return $item['name'] == $first->getAttribute('name')
-                && $item['description'] == $first->getAttribute('description')
-                && $item['restricted'] == $first->getAttribute('restricted')
-                && $item['contact'] == [
-                    'name' => $first->getAttribute('contact_name'),
-                    'email' => $first->getAttribute('contact_email'),
-                    'dect' => $first->getAttribute('contact_dect'),
-                ];
+        $first = $items->first();
+        $this->assertCount(1, collect($data['data'])->filter(function ($item) use ($first) {
+            if ($item['name'] !== $first->getAttribute('name')) {
+                return false;
+            }
+
+            $this->assertEquals($item['description'], $first->getAttribute('description'), 'Description matches');
+            $this->assertEquals($item['restricted'], $first->getAttribute('restricted'), 'Restricted matches');
+            $this->assertEquals($item['shift'], [
+                'self_signup' => $first->getAttribute('shift_self_signup'),
+            ], 'Shift matches');
+            $this->assertEquals($item['requirements'], [
+                'introduction' => $first->getAttribute('restricted'),
+                'drivers_license' => $first->getAttribute('requires_driver_license'),
+                'ifsg_certificate' => $first->getAttribute('requires_ifsg_certificate'),
+            ], 'Requirements match');
+            $this->assertEquals($item['display'], [
+                'registration' => !$first->getAttribute('hide_register'),
+                'shift_view' => !$first->getAttribute('hide_on_shift_view'),
+                'dashboard' => $first->getAttribute('show_on_dashboard'),
+            ], 'Display matches');
+            $this->assertEquals($item['contact'], [
+                'name' => $first->getAttribute('contact_name'),
+                'email' => $first->getAttribute('contact_email'),
+                'dect' => $first->getAttribute('contact_dect'),
+            ], 'Contact matches');
+
+            return true;
         }));
     }
 
