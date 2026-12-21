@@ -231,7 +231,7 @@ msgid "tag.delete.success"
 msgstr "Tag deleted successfully."
 
 msgid "notification.news.new"
-msgstr "New news: %s"
+msgstr "News: %s"
 
 msgid "notification.news.new.introduction"
 msgstr "A news item is available: %1$s"

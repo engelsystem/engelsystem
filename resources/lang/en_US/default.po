@@ -377,13 +377,13 @@ msgstr "The %s may send me e-mails (e.g., when my shifts change)."
 
 msgid "registration.email_system"
 msgstr "The %s may send me e-mails "
-"(e.g., when my shifts change, on new private messages, or when there is new news)."
+"(e.g., when my shifts change, when I receive private messages, or when news is posted)."
 
 msgid "registration.email_system.info"
 msgstr "Detailed preferences can be set in your profile."
 
 msgid "settings.profile.email_news"
-msgstr "Notify me of new news."
+msgstr "Notify me when news is posted."
 
 msgid "settings.profile.email_messages"
 msgstr "Notify me on new private messages."
