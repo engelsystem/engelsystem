@@ -40,8 +40,8 @@ $choices-bg-color-disabled: $input-disabled-bg;
   padding-right: 10px !important;
 }
 
-.#{$choices-selector}__item.is-selected {
-  color: $component-active-color;
+.#{$choices-selector}__list[aria-expanded] .#{$choices-selector}__item--selectable.is-selected {
+  color: color-contrast($component-active-bg);
   background-color: $component-active-bg;
 }
 
