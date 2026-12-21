@@ -25,7 +25,7 @@
                             {{ m.icon('clock') }} {{ news.created_at.format(__('general.datetime')) }}
                         {% endif %}
 
-                        &emsp;{{ m.user(news.user) }}
+                        &emsp;{{ m.user(news.user, {'pronoun': true}) }}
                     </p>
                 </div>
             </div>

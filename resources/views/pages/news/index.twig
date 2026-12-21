@@ -84,7 +84,7 @@
                 </div>
 
                 <div class="text-truncate">
-                    {{ m.user(news.user) }}
+                    {{ m.user(news.user, {'pronoun': true}) }}
                 </div>
 
                 {% if show_comments_link %}
