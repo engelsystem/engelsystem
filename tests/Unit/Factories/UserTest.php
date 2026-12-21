@@ -436,7 +436,7 @@ class UserTest extends ServiceProviderTestCase
             ],
             [
                 'planned_arrival_date' =>  [
-                    'validation.planned_arrival_date.between',
+                    'validation.planned_arrival_date.min',
                 ],
             ]
         );
