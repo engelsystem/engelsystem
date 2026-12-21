@@ -19,6 +19,11 @@ class ShiftTypeResource extends BasicResource
             'id' => $this->model->id,
             'name' => $this->model->name,
             'description' => $this->model->description,
+            'shift' => [
+                'signup_advance' => (int) (
+                    ($this->model->signup_advance_hours ?: config('signup_advance_hours')) * 60 * 60
+                ) ?: null,
+            ],
         ];
     }
 }

@@ -31,8 +31,18 @@ class ShiftTypeControllerTest extends ApiBaseControllerTestCase
         $data = json_decode($response->getContent(), true);
         $this->assertArrayHasKey('data', $data);
         $this->assertCount(3, $data['data']);
-        $this->assertCount(1, collect($data['data'])->filter(function ($item) use ($items) {
-            return $item['name'] == $items->first()->getAttribute('name');
+        $first = $items->first();
+        $this->assertCount(1, collect($data['data'])->filter(function ($item) use ($first) {
+            if ($item['name'] !== $first->getAttribute('name')) {
+                return false;
+            }
+
+            $this->assertEquals($item['description'], $first->getAttribute('description'));
+            $this->assertEquals($item['shift'], [
+                'signup_advance' => (int)($first->getAttribute('signup_advance_hours') * 60 * 60) ?: null,
+            ]);
+
+            return true;
         }));
     }
 }

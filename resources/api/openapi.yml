@@ -401,6 +401,14 @@ components:
         description:
           type: string
           example: This is a generic build-up shift, mostly involving heavy lifting.
+        shift:
+          type: object
+          properties:
+            signup_advance:
+              type: integer
+              example: 3600
+              nullable: true
+              description: Number of seconds that signup in advance is possible.
       required:
         - id
         - name
