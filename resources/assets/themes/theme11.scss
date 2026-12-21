@@ -84,7 +84,7 @@ $headings-small-color: $gray-lighter;
 // Alerts =================================================================
 
 .alert a {
-  color: #fff;
+  color: var(--bs-alert-link-color);
 }
 
 // Forms ======================================================================
@@ -107,11 +107,6 @@ code {
   color: #fff;
 }
 
-.badge {
-  color: #000 !important;
-
-  &.bg-dark,
-  &.bg-secondary {
-    color: #fff !important;
-  }
+.badge.bg-light {
+  color: #000;
 }
