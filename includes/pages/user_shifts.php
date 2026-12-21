@@ -119,8 +119,12 @@ function update_ShiftsFilter(ShiftsFilter $shiftsFilter, $user_shifts_admin, $da
     $shiftsFilter->setFilled(check_request_int_array('filled', $shiftsFilter->getFilled()));
     $shiftsFilter->setLocations(check_request_int_array('locations', $shiftsFilter->getLocations()));
     $shiftsFilter->setTypes(check_request_int_array('types', $shiftsFilter->getTypes()));
-    $tag = request()->input('tag', $shiftsFilter->getTag());
-    $shiftsFilter->setTag(is_numeric($tag) ? $tag : null);
+    if (request()->has('tags') || request()->has('excluded_tags')) {
+        // Limit the number of tags to filter by to stop possible performance impact down the line
+        $tags = array_slice(check_request_int_array('tags'), 0, 10);
+        $excludedTags = array_slice(check_request_int_array('excluded_tags'), 0, 10);
+        $shiftsFilter->setTags($tags, $excludedTags);
+    }
     update_ShiftsFilter_timerange($shiftsFilter, $days);
 }
 
@@ -246,6 +250,23 @@ function unrestricted_angeltypes()
 }
 
 /**
+ * @param int[] $includedTags
+ * @param int[] $excludedTags
+ */
+function user_shifts_tag_url(array $includedTags, array $excludedTags): string
+{
+    return url(
+        request()->getPathInfo(),
+        [
+            ...request()->getQueryParams(),
+            // If we remove the last tag we still need to have a parameter to update the shift filter
+            'tags'          => array_values($includedTags) ?: [''],
+            'excluded_tags' => array_values($excludedTags),
+        ]
+    );
+}
+
+/**
  * @return string
  */
 function view_user_shifts()
@@ -317,15 +338,43 @@ function view_user_shifts()
 
     $link = button(url('/admin-shifts'), icon('plus-lg'), 'btn-sm add');
 
-    $tagId = $shiftsFilter->getTag();
+    $includedTags = $shiftsFilter->getIncludedTags();
+    $excludedTags = $shiftsFilter->getExcludedTags();
     $tags = PHP_EOL;
     foreach (Tag::whereHas('shifts')->get() as $tag) {
-        $active = $tag->id == $shiftsFilter->getTag();
-        $tags .=
-            ' '
-            . '<a href="' . url(request()->getPathInfo(), [...request()->getQueryParams(), 'tag' => $active ? '' : $tag->id]) . '">'
-            . coloredBadge($tag->color, htmlspecialchars($tag->name) . ($active ? ' <span class="bi bi-x-lg"></span>' : ''))
-            . '</a>' . PHP_EOL;
+        $isIncluded = in_array($tag->id, $includedTags);
+        $isExcluded = in_array($tag->id, $excludedTags);
+        $name = htmlspecialchars($tag->name);
+
+        if (!$isIncluded && !$isExcluded) {
+            // Not included or excluded, so we just include on click
+            $tags .= ' <a href="' . user_shifts_tag_url([...$includedTags, $tag->id], $excludedTags) . '">'
+                . coloredBadge($tag->color, $name)
+                . '</a>' . PHP_EOL;
+            continue;
+        }
+
+        $includedTagsWithoutCurrent = array_diff($includedTags, [$tag->id]);
+        $excludedTagsWithoutCurrent = array_diff($excludedTags, [$tag->id]);
+
+        $toggleUrl = '';
+        if ($isIncluded) {
+            $toggleUrl = user_shifts_tag_url($includedTagsWithoutCurrent, [...$excludedTags, $tag->id]);
+        } else {
+            $toggleUrl = user_shifts_tag_url([...$includedTags, $tag->id], $excludedTagsWithoutCurrent);
+        }
+
+        $removeUrl = user_shifts_tag_url($includedTagsWithoutCurrent, $excludedTagsWithoutCurrent);
+
+        $tags .= ' '
+            . coloredBadge(
+                $tag->color,
+                '<a class="text-reset text-decoration-none" href="' . $toggleUrl . '"'
+                . ' title="' . __($isIncluded ? 'shifts.tag.exclude' : 'shifts.tag.include') . '">'
+                . ($isIncluded ? '+' : '−') . ' ' . $name
+                . '</a> '
+                . '<a class="text-reset text-decoration-none" href="' . $removeUrl . '">×</a>'
+            ) . PHP_EOL;
     }
     $tags .= PHP_EOL;
 
@@ -376,7 +425,6 @@ function view_user_shifts()
                 ),
                 'tags'  => $tags,
                 'msg'  => msg(),
-                'tag_id'  => $tagId,
                 'shifts_table'  => $shiftCalendarRenderer->render(),
                 'filter'        => __('Filter shifts'),
                 'filter_toggle' => __('shifts.filter.toggle'),

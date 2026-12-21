@@ -46,13 +46,15 @@ class ShiftsFilter
      * @param bool  $showFilledShifts
      * @param int[] $locations
      * @param int[] $angelTypes
-     * @param ?int $tag
+     * @param int[] $includedTags
+     * @param int[] $excludedTags
      */
     public function __construct(
         $showFilledShifts = false,
         private $locations = [],
         $angelTypes = [],
-        private $tag = null
+        private array $includedTags = [],
+        private array $excludedTags = []
     ) {
         $this->types = $angelTypes;
 
@@ -77,7 +79,8 @@ class ShiftsFilter
             'types'           => $this->types,
             'startTime'       => $this->startTime,
             'endTime'         => $this->endTime,
-            'tag'             => $this->tag,
+            'includedTags'    => $this->includedTags,
+            'excludedTags'    => $this->excludedTags,
         ];
     }
 
@@ -92,7 +95,8 @@ class ShiftsFilter
         $this->types = $data['types'] ?? [];
         $this->startTime = $data['startTime'] ?? null;
         $this->endTime = $data['endTime'] ?? null;
-        $this->tag = $data['tag'] ?? null;
+        $this->includedTags = $data['includedTags'] ?? [];
+        $this->excludedTags = $data['excludedTags'] ?? [];
     }
 
     /**
@@ -148,14 +152,30 @@ class ShiftsFilter
         $this->endTime = $endTime;
     }
 
-    public function getTag(): ?int
+    /**
+     * @param int[] $includedTags
+     * @param int[] $excludedTags
+     */
+    public function setTags(array $includedTags, array $excludedTags): void
     {
-        return $this->tag;
+        $this->excludedTags = $excludedTags;
+        $this->includedTags = $includedTags;
     }
 
-    public function setTag(?int $tag): void
+    /**
+     * @return int[]
+     */
+    public function getIncludedTags(): array
     {
-        $this->tag = $tag;
+        return $this->includedTags;
+    }
+
+    /**
+     * @return int[]
+     */
+    public function getExcludedTags(): array
+    {
+        return $this->excludedTags;
     }
 
     /**
