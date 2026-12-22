@@ -39,7 +39,7 @@ class ShiftTypeControllerTest extends ApiBaseControllerTestCase
 
             $this->assertEquals($item['description'], $first->getAttribute('description'));
             $this->assertEquals($item['shift'], [
-                'signup_advance' => (int)($first->getAttribute('signup_advance_hours') * 60 * 60) ?: null,
+                'signup_advance' => (int) ($first->getAttribute('signup_advance_hours') * 60 * 60) ?: null,
             ]);
 
             return true;
