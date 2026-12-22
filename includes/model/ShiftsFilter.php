@@ -120,7 +120,7 @@ class ShiftsFilter
      */
     public function setStartTime($startTime)
     {
-        $this->startTime = $startTime;
+        $this->startTime = $startTime ?: Carbon::now()->startOfDay()->timestamp;
     }
 
     /**
@@ -149,7 +149,7 @@ class ShiftsFilter
             $endTime = $this->startTime + $filterMaxDuration;
         }
 
-        $this->endTime = $endTime;
+        $this->endTime = $endTime ?: Carbon::now()->endOfDay()->timestamp;
     }
 
     /**
