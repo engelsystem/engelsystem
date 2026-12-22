@@ -600,6 +600,12 @@ ready(() => {
  * Use browser history for back button
  */
 ready(() => {
+  if (history.length <= 2) {
+    // Newly opened tabs have a history of 2, ignore back there
+    // open in new tab is 1 where back does not work any ways
+    return;
+  }
+
   document.querySelectorAll('[data-back="true"]').forEach((element) => {
     element.addEventListener('click', (e) => {
       e.preventDefault();
