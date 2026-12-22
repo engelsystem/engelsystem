@@ -40,6 +40,7 @@
             <thead>
             <tr>
                 <th>{{ __('general.name') }}</th>
+                <th>{{ __('location.schedule_guids') }}</th>
             </tr>
             </thead>
 
@@ -47,6 +48,7 @@
             {% for location in locations %}
                 <tr>
                     <td>{{ location.name }}</td>
+                    <td>{{ location.guid }}</td>
                 </tr>
             {% endfor %}
             </tbody>

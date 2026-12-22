@@ -283,7 +283,7 @@ class ScheduleController extends BaseController
     {
         $location = new Location();
         $location->name = $room->getName();
-        $location->schedule_guid = $room->getGuid();
+        $location->schedule_guids = $room->getGuid() ? [strtolower($room->getGuid())] : [];
         $location->save();
 
         $this->log->info('Created schedule location "{location}"', ['location' => $room->getName()]);
@@ -566,14 +566,21 @@ class ScheduleController extends BaseController
     }
 
     /**
-     * Find location by the rooms schedule guid first so locations can be renamed, falls back to finding by name
+     * Find location by the rooms schedule guids first so locations can be renamed, falls back to finding by name
      *
      * @param Location[]|Collection $locations
      */
     protected static function findLocation(Collection $locations, Room $room): ?Location
     {
         $guid = $room->getGuid();
-        $locationByGuid = $guid ? $locations->firstWhere('schedule_guid', $guid) : null;
+        $locationByGuid = $guid
+            ? $locations->first(
+                fn(Location $location) => in_array(
+                    strtolower($guid),
+                    $location->schedule_guids ?? []
+                )
+            )
+            : null;
 
         return $locationByGuid ?? $locations->firstWhere('name', $room->getName());
     }

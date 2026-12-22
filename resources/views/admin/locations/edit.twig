@@ -28,10 +28,10 @@
                     'max_length': 300,
                 }) }}
 
-                {{ f.input('schedule_guid', __('location.schedule_guid'), {
-                    'value': f.formData('schedule_guid', location ? location.schedule_guid : ''),
-                    'info': __('location.schedule_guid.info'),
-                    'max_length': 36,
+                {{ f.textarea('schedule_guids', __('location.schedule_guids'), {
+                    'value': f.formData('schedule_guids', location ? location.schedule_guids|default([])|join("\n") : ''),
+                    'info': __('location.schedule_guids.info'),
+                    'rows': 4,
                 }) }}
 
                 {{ f.textarea('description', __('general.description'), {

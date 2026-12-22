@@ -15,6 +15,7 @@ use Engelsystem\Models\AngelType;
 use Engelsystem\Models\Location;
 use Engelsystem\Models\Shifts\NeededAngelType;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 
 class LocationsController extends BaseController
@@ -62,11 +63,11 @@ class LocationsController extends BaseController
         $data = $this->validate(
             $request,
             [
-                'name'          => 'required|length:0:60',
-                'schedule_guid' => 'optional|uuid',
-                'description'   => 'optional',
-                'dect'          => 'optional',
-                'map_url'       => 'optional|url|length:0:300',
+                'name'           => 'required|length:0:60',
+                'schedule_guids' => 'optional',
+                'description'    => 'optional',
+                'dect'           => 'optional',
+                'map_url'        => 'optional|url|length:0:300',
             ] + $validation
         );
 
@@ -74,17 +75,38 @@ class LocationsController extends BaseController
             throw new ValidationException((new Validator())->addErrors(['name' => ['validation.name.exists']]));
         }
 
-        if (
-            $data['schedule_guid']
-            && Location::whereScheduleGuid($data['schedule_guid'])->where('id', '!=', $location->id)->exists()
-        ) {
-            throw new ValidationException(
-                (new Validator())->addErrors(['schedule_guid' => ['validation.schedule_guid.exists']])
-            );
+        $scheduleGuids = [];
+        if ($data['schedule_guids']) {
+            $otherLocations = Location::where('id', '!=', $location->id)
+                ->whereNotNull('schedule_guids')
+                ->get();
+
+            foreach (explode("\n", $data['schedule_guids']) as $guid) {
+                $guid = strtolower(trim($guid));
+                if (!$guid) {
+                    continue;
+                }
+
+                if (!Str::isUuid($guid)) {
+                    throw new ValidationException(
+                        (new Validator())->addErrors(['schedule_guids' => ['validation.schedule_guids.uuid']])
+                    );
+                }
+
+                foreach ($otherLocations as $otherLocation) {
+                    if (in_array($guid, $otherLocation->schedule_guids)) {
+                        throw new ValidationException(
+                            (new Validator())->addErrors(['schedule_guids' => ['validation.schedule_guids.exists']])
+                        );
+                    }
+                }
+
+                $scheduleGuids[] = $guid;
+            }
         }
 
         $location->name = $data['name'];
-        $location->schedule_guid = $data['schedule_guid'];
+        $location->schedule_guids = $scheduleGuids ?: null;
         $location->description = $data['description'];
         $location->dect = $data['dect'];
         $location->map_url = $data['map_url'];
@@ -113,15 +135,15 @@ class LocationsController extends BaseController
         }
 
         $this->log->info(
-            'Updated location "{name}" ({id}): {description} {dect} {map_url} {schedule_guid} {angels}',
+            'Updated location "{name}" ({id}): {description} {dect} {map_url} {schedule_guids} {angels}',
             [
-                'id'            => $location->id,
-                'name'          => $location->name,
-                'description'   => $location->description,
-                'dect'          => $location->dect,
-                'map_url'       => $location->map_url,
-                'schedule_guid' => $location->schedule_guid,
-                'angels'        => $angelsInfo,
+                'id'             => $location->id,
+                'name'           => $location->name,
+                'description'    => $location->description,
+                'dect'           => $location->dect,
+                'map_url'        => $location->map_url,
+                'schedule_guids' => implode(', ', $scheduleGuids),
+                'angels'         => $angelsInfo,
             ]
         );
 

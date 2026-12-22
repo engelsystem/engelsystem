@@ -335,11 +335,11 @@ msgstr "Schichttyp erfolgreich gelöscht."
 msgid "validation.name.exists"
 msgstr "Der Name wird bereits verwendet."
 
-msgid "validation.schedule_guid.exists"
-msgstr "Die Fahrplan GUID ist bereits einem anderen Ort zugeordnet."
+msgid "validation.schedule_guids.exists"
+msgstr "Eine Fahrplan GUID ist bereits einem anderen Ort zugeordnet."
 
-msgid "validation.schedule_guid.uuid"
-msgstr "Die Fahrplan GUID muss eine UUID sein."
+msgid "validation.schedule_guids.uuid"
+msgstr "Die Fahrplan GUIDs müssen UUIDs sein."
 
 msgid "registration.disabled"
 msgstr "Die Registrierung ist deaktiviert."

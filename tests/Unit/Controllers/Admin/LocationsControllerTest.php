@@ -128,11 +128,11 @@ class LocationsControllerTest extends ControllerTestCase
         /** @var LocationsController $controller */
         $controller = $this->app->make(LocationsController::class);
         $controller->setValidator(new Validator());
-        Location::factory()->create(['schedule_guid' => '00000000-0000-4000-8000-000000000001']);
+        Location::factory()->create(['schedule_guids' => ['00000000-0000-4000-8000-000000000001']]);
 
         $this->request = $this->request->withParsedBody([
-            'name'          => 'Testlocation',
-            'schedule_guid' => '00000000-0000-4000-8000-000000000001',
+            'name'           => 'Testlocation',
+            'schedule_guids' => '00000000-0000-4000-8000-000000000001',
         ]);
 
         $this->expectException(ValidationException::class);

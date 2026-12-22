@@ -427,7 +427,11 @@ class ScheduleControllerTest extends ControllerTestCase
         $controller->importSchedule($request);
 
         /** @var Location $thirdRoom */
-        $thirdRoom = Location::whereScheduleGuid('00000000-0000-4000-8000-000000000002')->first();
+        $thirdRoom = Location::whereNotNull('schedule_guids')->get()
+            ->first(fn(Location $location) => in_array(
+                '00000000-0000-4000-8000-000000000002',
+                $location->schedule_guids
+            ));
         $this->assertNotNull($thirdRoom);
         $locationCount = Location::count();
 

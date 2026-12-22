@@ -7,7 +7,7 @@ namespace Engelsystem\Migrations;
 use Engelsystem\Database\Migration\Migration;
 use Illuminate\Database\Schema\Blueprint;
 
-class AddScheduleGuidToLocations extends Migration
+class AddScheduleGuidsToLocations extends Migration
 {
     /**
      * Run the migration
@@ -15,7 +15,7 @@ class AddScheduleGuidToLocations extends Migration
     public function up(): void
     {
         $this->schema->table('locations', function (Blueprint $table): void {
-            $table->uuid('schedule_guid')->nullable()->unique();
+            $table->json('schedule_guids')->nullable();
         });
     }
 
@@ -25,7 +25,7 @@ class AddScheduleGuidToLocations extends Migration
     public function down(): void
     {
         $this->schema->table('locations', function (Blueprint $table): void {
-            $table->dropColumn('schedule_guid');
+            $table->dropColumn('schedule_guids');
         });
     }
 }
