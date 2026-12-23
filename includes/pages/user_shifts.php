@@ -117,8 +117,20 @@ function update_ShiftsFilter(ShiftsFilter $shiftsFilter, $user_shifts_admin, $da
 {
     $shiftsFilter->setUserShiftsAdmin($user_shifts_admin);
     $shiftsFilter->setFilled(check_request_int_array('filled', $shiftsFilter->getFilled()));
-    $shiftsFilter->setLocations(check_request_int_array('locations', $shiftsFilter->getLocations()));
-    $shiftsFilter->setTypes(check_request_int_array('types', $shiftsFilter->getTypes()));
+    if (is_array(request()->input('locations'))) {
+        $allLocations = request()->input('all_locations');
+        $shiftsFilter->setLocations(
+            check_request_int_array('locations'),
+            is_string($allLocations) ? explode(',', $allLocations) : []
+        );
+    }
+    if (is_array(request()->input('types'))) {
+        $ownTypes = request()->input('own_types');
+        $shiftsFilter->setTypes(
+            check_request_int_array('types'),
+            is_string($ownTypes) ? explode(',', $ownTypes) : []
+        );
+    }
     if (request()->has('tags') || request()->has('excluded_tags')) {
         // Limit the number of tags to filter by to stop possible performance impact down the line
         $tags = array_slice(check_request_int_array('tags'), 0, 10);
@@ -294,14 +306,12 @@ function view_user_shifts()
             ?: AngelType::pluck('id')->toArray();
     }
 
-    if (!$session->has('shifts-filter')) {
-        $location_ids = $locations->pluck('id')->toArray();
-        $shiftsFilter = new ShiftsFilter(auth()->can('user_shifts_admin'), $location_ids, $ownAngelTypes);
-        $session->set('shifts-filter', $shiftsFilter->sessionExport());
-    }
+    $location_ids = $locations->pluck('id')->toArray();
 
-    $shiftsFilter = new ShiftsFilter();
-    $shiftsFilter->sessionImport($session->get('shifts-filter'));
+    $shiftsFilter = new ShiftsFilter(auth()->can('user_shifts_admin'), $location_ids, $ownAngelTypes);
+    if ($session->has('shifts-filter')) {
+        $shiftsFilter->sessionImport($session->get('shifts-filter'));
+    }
     update_ShiftsFilter($shiftsFilter, auth()->can('user_shifts_admin'), $days);
     $session->set('shifts-filter', $shiftsFilter->sessionExport());
 
@@ -382,6 +392,8 @@ function view_user_shifts()
         div('col-md-12', [
             view(__DIR__ . '/../../resources/views/pages/user-shifts.html', [
                 'title'         => shifts_title(),
+                'all_locations' => implode(',', $location_ids),
+                'own_types'     => implode(',', $ownAngelTypes),
                 'add_link'      => auth()->can('admin_shifts') ? $link : '',
                 'location_select' => make_select(
                     $locations,
