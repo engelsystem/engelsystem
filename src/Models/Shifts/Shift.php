@@ -36,6 +36,7 @@ use Illuminate\Database\Query\JoinClause;
  * @property Carbon|null                       $created_at
  * @property Carbon|null                       $updated_at
  *
+ * @property-read Collection|Tag[]             $allTags
  * @property-read Collection|NeededAngelType[] $neededAngelTypes
  * @property-read Schedule                     $schedule
  * @property-read ScheduleShift                $scheduleShift
@@ -137,6 +138,16 @@ class Shift extends BaseModel
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'shift_tags');
+    }
+
+    public function getAllTagsAttribute(): Collection
+    {
+        return Collection::make([
+            ...$this->tags,
+            ...$this->shiftType->tags,
+        ])
+            ->unique('id')
+            ->sortBy('name');
     }
 
     public function updatedBy(): BelongsTo

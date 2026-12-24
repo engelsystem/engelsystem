@@ -30,6 +30,11 @@
                 class="tab-pane {% if not shifts_active %} show active{% endif %}"
                 id="view-info" role="tabpanel" aria-labelledby="home-tab" tabindex="0"
             >
+                <div class="col-md-12 mb-3">
+                    {% for tag in shifttype.tags %}
+                        {{ m.colored_badge(tag.color, tag.name) }}
+                    {% endfor %}
+                </div>
 
                 {% if shifttype.signup_advance_hours %}
                     <div class="col-md-12 mb-3">
@@ -40,7 +45,8 @@
                 {% endif %}
 
                 <div class="col-md-12">
-                    <h3>{{ __('general.description') }}</h3>{{ shifttype.description|md }}
+                    <h3>{{ __('general.description') }}</h3>
+                    {{ shifttype.description|md }}
                 </div>
 
                 {% if shifttype.neededAngelTypes.isNotEmpty() %}

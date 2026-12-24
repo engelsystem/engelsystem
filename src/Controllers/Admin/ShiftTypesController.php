@@ -14,6 +14,7 @@ use Engelsystem\Http\Validation\Validator;
 use Engelsystem\Models\AngelType;
 use Engelsystem\Models\Shifts\NeededAngelType;
 use Engelsystem\Models\Shifts\ShiftType;
+use Engelsystem\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
 use Psr\Log\LoggerInterface;
 
@@ -40,6 +41,7 @@ class ShiftTypesController extends BaseController
     public function index(): Response
     {
         $shiftTypes = $this->shiftType
+            ->with('tags')
             ->get()
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
 
@@ -62,6 +64,7 @@ class ShiftTypesController extends BaseController
             [
                 'shifttype' => $shiftType,
                 'angel_types' => $angeltypes,
+                'all_tags' => Tag::query()->orderBy('name')->get(),
             ]
         );
     }
@@ -91,6 +94,7 @@ class ShiftTypesController extends BaseController
                 'shiftEntries.user.state',
                 'shiftEntries.angelType',
                 'shiftType.neededAngelTypes.angelType',
+                'shiftType.tags',
                 'location.neededAngelTypes.angelType',
             ])
             ->whereDate('start', $day)
@@ -134,6 +138,7 @@ class ShiftTypesController extends BaseController
                 'name' => 'required|length:0:255',
                 'description' => 'optional',
                 'signup_advance_hours' => 'optional|float',
+                'tags' => 'optional',
             ] + $validation
         );
 
@@ -146,6 +151,17 @@ class ShiftTypesController extends BaseController
         $shiftType->signup_advance_hours = $data['signup_advance_hours'] ?: null;
 
         $shiftType->save();
+
+        $tags = collect(explode(',', $data['tags'] ?? ''))
+            ->transform(fn($value) => trim($value))
+            ->filter(fn($value) => $value != '')
+            ->unique();
+        $shiftType->tags()->detach();
+        foreach ($tags as $tagName) {
+            $tag = Tag::whereName($tagName)->firstOrCreate(['name' => $tagName]);
+            $shiftType->tags()->attach($tag);
+        }
+
         $shiftType->neededAngelTypes()->delete();
 
         // Associate angel types with the shift type
@@ -169,11 +185,12 @@ class ShiftTypesController extends BaseController
         }
 
         $this->log->info(
-            'Saved shift type "{name}" ({id}): {description}, {signup_advance_hours}, {angels}',
+            'Saved shift type "{name}" ({id}): {description}, ({tags}), {signup_advance_hours}, {angels}',
             [
                 'id' => $shiftType->id,
                 'name' => $shiftType->name,
                 'description' => $shiftType->description,
+                'tags' => implode(', ', $tags->toArray()),
                 'signup_advance_hours' => $shiftType->signup_advance_hours,
                 'angels' => $angelsInfo,
             ]

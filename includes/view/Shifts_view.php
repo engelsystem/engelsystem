@@ -255,7 +255,7 @@ function Shift_view(
     }
 
     $tags = [];
-    foreach ($shift->tags as $tag) {
+    foreach ($shift->allTags as $tag) {
         $tags[] = ' <a href="' . url('/user-shifts', ['tags' => [$tag->id]]) . '">'
             . coloredBadge($tag->color, htmlspecialchars($tag->name))
             . '</a>';

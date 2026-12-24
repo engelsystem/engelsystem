@@ -15,6 +15,7 @@ use Engelsystem\Models\Shifts\NeededAngelType;
 use Engelsystem\Models\Shifts\Shift;
 use Engelsystem\Models\Shifts\ShiftEntry;
 use Engelsystem\Models\Shifts\ShiftType;
+use Engelsystem\Models\Tag;
 use Engelsystem\Models\User\User;
 use Engelsystem\Test\Unit\Controllers\ControllerTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -115,6 +116,7 @@ class ShiftTypesControllerTest extends ControllerTestCase
     {
         /** @var ShiftTypesController $controller */
         $controller = $this->app->make(ShiftTypesController::class);
+        Tag::factory()->create();
 
         $this->response->expects($this->once())
             ->method('withView')
@@ -122,6 +124,8 @@ class ShiftTypesControllerTest extends ControllerTestCase
                 $this->assertEquals('admin/shifttypes/edit', $view);
                 $this->assertArrayHasKey('shifttype', $data);
                 $this->assertNull($data['shifttype']);
+                $this->assertArrayHasKey('all_tags', $data);
+                $this->assertCount(1, $data['all_tags']);
                 $this->assertNotNull($data['angel_types']);
                 return $this->response;
             });
@@ -143,6 +147,7 @@ class ShiftTypesControllerTest extends ControllerTestCase
             'name' => 'Test shift type',
             'description' => 'Something',
             'signup_advance_hours' => 42.5,
+            'tags' => 'lorem, ipsum',
             'angel_type_' . $angelType->id => 3,
             'angel_type_' . ($angelType->id + 1) => 0,
         ]);
@@ -155,6 +160,7 @@ class ShiftTypesControllerTest extends ControllerTestCase
         $this->assertCount(1, ShiftType::whereDescription('Something')->get());
         $this->assertCount(1, ShiftType::whereSignupAdvanceHours(42.5)->get());
         $this->assertCount(1, ShiftType::first()->neededAngelTypes);
+        $this->assertCount(2, ShiftType::first()->tags);
     }
 
     public function testSaveUniqueName(): void

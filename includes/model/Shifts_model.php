@@ -130,11 +130,17 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
 {
     $tagFilter = '';
     foreach ($shiftsFilter->getIncludedTags() as $tagId) {
-        $tagFilter .= ' AND EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` = ' . $tagId . ')';
+        $tagFilter .= ' AND (
+            EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` = ' . $tagId . ')
+            OR EXISTS (SELECT 1 FROM `shift_type_tags` AS `t2` WHERE `t2`.`shift_type_id` = `shifts`.`shift_type_id` AND `t2`.`tag_id` = ' . $tagId . ')
+        )';
     }
     $excludedTags = $shiftsFilter->getExcludedTags();
     if ($excludedTags) {
-        $tagFilter .= ' AND NOT EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` IN (' . implode(',', $excludedTags) . '))';
+        $tagFilter .= ' AND NOT (
+            EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` IN (' . implode(',', $excludedTags) . '))
+            OR EXISTS (SELECT 1 FROM `shift_type_tags` AS `t2` WHERE `t2`.`shift_type_id` = `shifts`.`shift_type_id` AND `t2`.`tag_id` IN (' . implode(',', $excludedTags) . '))
+        )';
     }
 
     $sql = '
@@ -206,7 +212,7 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
         $shifts[] = (new Shift())->forceFill($shift);
     }
 
-    $shifts->load(['location', 'shiftType', 'shiftEntries.angelType', 'tags']);
+    $shifts->load(['location', 'shiftType.tags', 'shiftEntries.angelType', 'tags']);
 
     return $shifts;
 }
@@ -721,7 +727,7 @@ function Shifts_by_user($userId, $include_freeloaded_comments = false)
     foreach ($shiftsData as $data) {
         $shifts[] = (new Shift())->forceFill($data);
     }
-    $shifts->load(['shiftType', 'location']);
+    $shifts->load(['tags', 'shiftType.tags', 'location']);
     $cached[$userId][$include_freeloaded_comments] = $shifts;
 
     return $shifts;

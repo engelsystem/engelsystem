@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Engelsystem\Models\Shifts;
 
 use Engelsystem\Models\BaseModel;
+use Engelsystem\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
@@ -19,6 +21,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property-read Collection|NeededAngelType[] $neededAngelTypes
  * @property-read Collection|Schedule[] $schedules
  * @property-read Collection|Shift[]    $shifts
+ * @property-read Collection|Tag[]      $tags
  *
  * @method static QueryBuilder|ShiftType[] whereId($value)
  * @method static QueryBuilder|ShiftType[] whereName($value)
@@ -54,5 +57,10 @@ class ShiftType extends BaseModel
     public function shifts(): HasMany
     {
         return $this->hasMany(Shift::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'shift_type_tags');
     }
 }
