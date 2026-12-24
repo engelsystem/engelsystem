@@ -24,6 +24,8 @@
                     'info': __('form.markdown')
                 }) }}
 
+                {{ f.tags('tags', __('form.tags'), shifttype ? shifttype.tags.implode('name', ', ') : '', all_tags) }}
+
                 {{ f.number('signup_advance_hours', __('shifttype.edit.signup_advance_hours'), {
                     'value': f.formData('signup_advance_hours', shifttype ? shifttype.signup_advance_hours : ''),
                     'info': __('shifttype.edit.signup_advance_hours.info'),

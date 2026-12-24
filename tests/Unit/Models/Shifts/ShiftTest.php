@@ -35,6 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversMethod(Shift::class, 'isNightShift')]
 #[CoversMethod(Shift::class, 'getNightShiftMultiplier')]
 #[CoversMethod(Shift::class, 'tags')]
+#[CoversMethod(Shift::class, 'getAllTagsAttribute')]
 class ShiftTest extends ModelTestCase
 {
     public function testShiftType(): void
@@ -342,6 +343,7 @@ class ShiftTest extends ModelTestCase
 
         $tag1 = Tag::factory()->create();
         $tag2 = Tag::factory()->create();
+        $tag3 = Tag::factory()->create();
 
         $model = new Shift([
             'title' => 'testing tags',
@@ -360,5 +362,12 @@ class ShiftTest extends ModelTestCase
         $savedModel = Shift::all()->last();
         $this->assertEquals($tag1->name, $savedModel->tags[0]->name);
         $this->assertEquals($tag2->name, $savedModel->tags[1]->name);
+
+        $shiftType->tags()->attach($tag1);
+        $shiftType->tags()->attach($tag3);
+
+        $currentModel = Shift::all()->last();
+        $this->assertCount(2, $currentModel->tags);
+        $this->assertCount(3, $currentModel->allTags);
     }
 }

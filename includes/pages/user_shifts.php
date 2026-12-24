@@ -341,7 +341,12 @@ function view_user_shifts()
     $includedTags = $shiftsFilter->getIncludedTags();
     $excludedTags = $shiftsFilter->getExcludedTags();
     $tags = PHP_EOL;
-    foreach (Tag::whereHas('shifts')->get() as $tag) {
+    foreach (
+        Tag::whereHas('shifts')
+            ->orWhereHas('shiftTypes')
+            ->orderBy('name')
+            ->get() as $tag
+    ) {
         $isIncluded = in_array($tag->id, $includedTags);
         $isExcluded = in_array($tag->id, $excludedTags);
         $name = htmlspecialchars($tag->name);

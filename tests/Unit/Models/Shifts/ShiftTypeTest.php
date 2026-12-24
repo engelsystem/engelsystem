@@ -8,12 +8,14 @@ use Engelsystem\Models\Shifts\NeededAngelType;
 use Engelsystem\Models\Shifts\Schedule;
 use Engelsystem\Models\Shifts\Shift;
 use Engelsystem\Models\Shifts\ShiftType;
+use Engelsystem\Models\Tag;
 use Engelsystem\Test\Unit\Models\ModelTestCase;
 use PHPUnit\Framework\Attributes\CoversMethod;
 
 #[CoversMethod(ShiftType::class, 'neededAngelTypes')]
 #[CoversMethod(ShiftType::class, 'schedules')]
 #[CoversMethod(ShiftType::class, 'shifts')]
+#[CoversMethod(ShiftType::class, 'tags')]
 class ShiftTypeTest extends ModelTestCase
 {
     public function testNeededAngelTypes(): void
@@ -46,5 +48,17 @@ class ShiftTypeTest extends ModelTestCase
         Shift::factory()->create(['shift_type_id' => 1]);
 
         $this->assertCount(1, ShiftType::find(1)->shifts);
+    }
+
+    public function testTags(): void
+    {
+        $tag = Tag::factory()->create();
+
+        $shiftType = new ShiftType(['name' => 'My type', 'description' => '']);
+        $shiftType->save();
+
+        $shiftType->tags()->attach($tag);
+
+        $this->assertCount(1, ShiftType::find(1)->tags);
     }
 }

@@ -6,12 +6,14 @@ namespace Engelsystem\Test\Unit\Models;
 
 use Engelsystem\Models\Faq;
 use Engelsystem\Models\Shifts\Shift;
+use Engelsystem\Models\Shifts\ShiftType;
 use Engelsystem\Models\Tag;
 use PHPUnit\Framework\Attributes\CoversMethod;
 
 #[CoversMethod(Tag::class, '__construct')]
 #[CoversMethod(Tag::class, 'faqs')]
 #[CoversMethod(Tag::class, 'shifts')]
+#[CoversMethod(Tag::class, 'shiftTypes')]
 class TagTest extends ModelTestCase
 {
     public function testFaqs(): void
@@ -52,5 +54,25 @@ class TagTest extends ModelTestCase
         $savedModel = Tag::all()->last();
         $this->assertEquals($shift1->title, $savedModel->shifts[0]->title);
         $this->assertEquals($shift2->title, $savedModel->shifts[1]->title);
+    }
+
+    public function testShiftTypes(): void
+    {
+        /** @var ShiftType $type1 */
+        $type1 = ShiftType::factory()->create();
+        /** @var ShiftType $type2 */
+        $type2 = ShiftType::factory()->create();
+
+        $model = new Tag();
+        $model->name = 'Some Tag';
+        $model->save();
+
+        $model->shiftTypes()->attach($type1);
+        $model->shiftTypes()->attach($type2);
+
+        /** @var Tag $savedModel */
+        $savedModel = Tag::all()->last();
+        $this->assertEquals($type1->name, $savedModel->shiftTypes[0]->name);
+        $this->assertEquals($type2->name, $savedModel->shiftTypes[1]->name);
     }
 }

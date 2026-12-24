@@ -355,6 +355,12 @@ function User_view_myshift(Shift $shift, $user_source, $its_me, $supporter)
     $supporter = auth()->user()->isAngelTypeSupporter(AngelType::findOrFail($shift->angel_type_id));
 
     $shift_info = '<a href="' . shift_link($shift) . '">' . htmlspecialchars($shift->shiftType->name) . '</a>';
+    if ($shift->allTags->count()) {
+        $shift_info .=  '<br>';
+        foreach ($shift->allTags as $tag) {
+            $shift_info .=  ' ' . coloredBadge($tag->color, htmlspecialchars($tag->name));
+        }
+    }
     if ($shift->title) {
         $shift_info .= '<br /><a href="' . shift_link($shift) . '">' . htmlspecialchars($shift->title) . '</a>';
     }

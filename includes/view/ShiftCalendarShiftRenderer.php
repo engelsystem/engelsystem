@@ -45,9 +45,9 @@ class ShiftCalendarShiftRenderer
         $blocks = max(1, $blocks);
 
         $tags = '';
-        if ($shift->tags->count()) {
+        if ($shift->allTags->count()) {
             $tags = '<div>';
-            foreach ($shift->tags as $tag) {
+            foreach ($shift->allTags as $tag) {
                 $tags .= ' <a href="' . url('/user-shifts', ['tags' => [$tag->id]]) . '">'
                     . coloredBadge($tag->color, htmlspecialchars($tag->name))
                     . '</a>';
