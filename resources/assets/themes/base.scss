@@ -120,6 +120,17 @@ a .icon-icon_angel {
   background-color: $link-color;
 }
 
+//hide underline below space between angle symbol and name for User_Nick_render()
+a:has(.icon-icon_angel:first-child),
+a:has(.icon-icon_angel:first-child):hover {
+  text-decoration-inset: 1.25rem 0;
+}
+
+//hide underline below space between bootstrap icon and link text i.e for comments link
+.me-1:has(.bi:first-child):has(.bi:last-child):hover {
+  text-decoration-inset: 1.25rem .25rem;
+}
+
 a .disabled {
   pointer-events: none;
 }
