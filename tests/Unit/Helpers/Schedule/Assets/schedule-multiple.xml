@@ -79,7 +79,10 @@
                 <abstract>A minimal description</abstract>
             </event>
         </room>
-        <room name='Third Room with a very looooo0000000000000000000000000ng title' guid='00000000-0000-4000-8000-000000000002'>
+        <room
+            name='Third Room with a very looooo0000000000000000000000000ng title'
+            guid='00000000-0000-4000-8000-000000000002'
+        >
             <event guid='1248925b-f608-4ebc-8d37-7a22fadc51a4' id='55'>
                 <date>2042-10-02T10:00:00+00:00</date>
                 <title>Fifth event</title>

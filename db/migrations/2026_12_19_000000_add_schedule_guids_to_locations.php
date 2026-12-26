@@ -15,7 +15,7 @@ class AddScheduleGuidsToLocations extends Migration
     public function up(): void
     {
         $this->schema->table('locations', function (Blueprint $table): void {
-            $table->json('schedule_guids')->nullable();
+            $table->json('schedule_guids')->nullable()->after('dect');
         });
     }
 
