@@ -17,6 +17,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * @property int                               $id
  * @property string                            $name
+ * @property array<string>|null                $schedule_guids
  * @property string|null                       $map_url
  * @property string|null                       $description
  * @property string|null                       $dect
@@ -44,17 +45,24 @@ class Location extends BaseModel
 
     /** @var array<string, null> default attributes */
     protected $attributes = [ // phpcs:ignore
-        'map_url'     => null,
-        'description' => null,
-        'dect'        => null,
+        'schedule_guids' => null,
+        'map_url'        => null,
+        'description'    => null,
+        'dect'           => null,
     ];
 
     /** @var array<string> */
     protected $fillable = [ // phpcs:ignore
         'name',
+        'schedule_guids',
         'dect',
         'map_url',
         'description',
+    ];
+
+    /** @var array<string, string> */
+    protected $casts = [ // phpcs:ignore
+        'schedule_guids' => 'array',
     ];
 
     public function activeForSchedules(): BelongsToMany

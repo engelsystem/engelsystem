@@ -331,6 +331,12 @@ msgstr "Shift type successfully deleted."
 msgid "validation.name.exists"
 msgstr "The name is already in use."
 
+msgid "validation.schedule_guids.exists"
+msgstr "One of the schedule GUIDs is already assigned to another location."
+
+msgid "validation.schedule_guids.uuid"
+msgstr "The schedule GUIDs must be UUIDs."
+
 msgid "registration.disabled"
 msgstr "Registration is disabled."
 

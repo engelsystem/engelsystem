@@ -6,6 +6,7 @@ namespace Engelsystem\Test\Unit\Controllers\Admin;
 
 use Engelsystem\Controllers\Admin\LocationsController;
 use Engelsystem\Helpers\Carbon;
+use Engelsystem\Helpers\Uuid;
 use Engelsystem\Http\Exceptions\ValidationException;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Validation\Validator;
@@ -86,20 +87,26 @@ class LocationsControllerTest extends ControllerTestCase
 
         $this->setExpects($this->redirect, 'to', ['/locations']);
 
+        $uuids = [Uuid::uuid(), Uuid::uuid()];
         $this->request = $this->request->withParsedBody([
             'name'         => 'Testlocation',
             'description'  => 'Something',
             'dect'         => 'DECTNR',
             'map_url'      => 'https://osm.url/#map=h/x/y',
+            'schedule_guids' => implode(PHP_EOL, $uuids),
             'angel_type_1' => '0',
             'angel_type_2' => '3',
         ]);
 
         $controller->save($this->request);
 
+        $locations = Location::whereName('Testlocation')->get();
         $this->assertTrue($this->log->hasInfoThatContains('Updated location'));
         $this->assertHasNotification('location.edit.success');
-        $this->assertCount(1, Location::whereName('Testlocation')->get());
+        $this->assertCount(1, $locations);
+
+        $location = $locations->first();
+        $this->assertEquals($uuids, $location->schedule_guids);
 
         $neededAngelType = NeededAngelType::whereLocationId(1)
             ->where('angel_type_id', 2)
@@ -117,6 +124,37 @@ class LocationsControllerTest extends ControllerTestCase
 
         $this->request = $this->request->withParsedBody([
             'name' => 'Testlocation',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $controller->save($this->request);
+    }
+
+    public function testSaveUniqueScheduleGuid(): void
+    {
+        /** @var LocationsController $controller */
+        $controller = $this->app->make(LocationsController::class);
+        $controller->setValidator(new Validator());
+        Location::factory()->create(['schedule_guids' => ['00000000-0000-4000-8000-000000000001']]);
+
+        $this->request = $this->request->withParsedBody([
+            'name'           => 'Testlocation',
+            'schedule_guids' => '00000000-0000-4000-8000-000000000001',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $controller->save($this->request);
+    }
+
+    public function testSaveInvalidScheduleGuid(): void
+    {
+        /** @var LocationsController $controller */
+        $controller = $this->app->make(LocationsController::class);
+        $controller->setValidator(new Validator());
+
+        $this->request = $this->request->withParsedBody([
+            'name'           => 'Test Location',
+            'schedule_guids' => PHP_EOL . 'do-i-look-like-uuid-to-you',
         ]);
 
         $this->expectException(ValidationException::class);

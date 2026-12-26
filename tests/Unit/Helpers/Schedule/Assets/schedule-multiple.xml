@@ -31,7 +31,7 @@
                 <language>DE</language>
             </event>
         </room>
-        <room name='Another Room'>
+        <room name='Another Room' guid='00000000-0000-4000-8000-000000000001'>
             <event guid='bf675f51-2a3d-4fa9-a5b2-390d5e5bdff2' id='2'>
                 <date>2042-10-02T13:30:00+00:00</date>
                 <title>Second event</title>
@@ -47,7 +47,7 @@
         </room>
     </day>
     <day index='2' date='2042-10-02' start='2042-10-02T10:00:00+02:00' end='2042-10-02T22:59:00+02:00'>
-        <room name='Another Room'>
+        <room name='Another Room' guid='00000000-0000-4000-8000-000000000001'>
             <event guid='6e662ec5-d18d-417d-8719-360a416bb153' id='3'>
                 <date>2042-10-02T11:00:00+00:00</date>
                 <title>Third event</title>
@@ -79,7 +79,10 @@
                 <abstract>A minimal description</abstract>
             </event>
         </room>
-        <room name='Third Room with a very looooo0000000000000000000000000ng title'>
+        <room
+            name='Third Room with a very looooo0000000000000000000000000ng title'
+            guid='00000000-0000-4000-8000-000000000002'
+        >
             <event guid='1248925b-f608-4ebc-8d37-7a22fadc51a4' id='55'>
                 <date>2042-10-02T10:00:00+00:00</date>
                 <title>Fifth event</title>

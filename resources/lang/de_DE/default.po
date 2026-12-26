@@ -2062,6 +2062,12 @@ msgstr "Benötigte Engel (bei Programmimport/-kopie)"
 msgid "location.map_url.info"
 msgstr "Die Karte wird auf der Ort-Seite als iframe eingebettet."
 
+msgid "location.schedule_guids"
+msgstr "Fahrplan GUIDs"
+
+msgid "location.schedule_guids.info"
+msgstr "GUIDs des Raums für den Fahrplan-Import, eine pro Zeile. Die Orte im Fahrplan werden darüber zugeordnet."
+
 msgid "location.create.title"
 msgstr "Ort erstellen"
 

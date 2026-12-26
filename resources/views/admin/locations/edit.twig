@@ -33,6 +33,12 @@
                     'rows': 5,
                     'info': __('form.markdown')
                 }) }}
+
+                {{ f.textarea('schedule_guids', __('location.schedule_guids'), {
+                    'value': f.formData('schedule_guids', location ? location.schedule_guids|default([])|join("\n") : ''),
+                    'info': __('location.schedule_guids.info'),
+                    'rows': 3,
+                }) }}
             </div>
 
             <div class="col-lg-6">
