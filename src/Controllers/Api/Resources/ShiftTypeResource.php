@@ -15,6 +15,11 @@ class ShiftTypeResource extends BasicResource
 
     public function toArray(): array
     {
+        $tags = [];
+        foreach ($this->model->tags as $tag) {
+            $tags[] = TagResource::toIdentifierArray($tag);
+        }
+
         return [
             'id' => $this->model->id,
             'name' => $this->model->name,
@@ -24,6 +29,7 @@ class ShiftTypeResource extends BasicResource
                     ($this->model->signup_advance_hours ?: config('signup_advance_hours')) * 60 * 60
                 ) ?: null,
             ],
+            'tags' => $tags,
         ];
     }
 }

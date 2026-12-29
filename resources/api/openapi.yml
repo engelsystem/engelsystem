@@ -352,6 +352,11 @@ components:
           description: Needed angel types and user entries, can be empty (for example on Schedule import of unused room)
           items:
             $ref: '#/components/schemas/NeededAngelType'
+        tags:
+          type: array
+          description: Tags of the shift
+          items:
+            $ref: '#/components/schemas/Reference'
         url:
           type: string
           example: https://example.com/shifts/42
@@ -409,10 +414,31 @@ components:
               example: 3600
               nullable: true
               description: Number of seconds that signup in advance is possible.
+        tags:
+          type: array
+          description: Tags of the shift
+          items:
+            $ref: '#/components/schemas/Reference'
       required:
         - id
         - name
         - description
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 23
+        name:
+          type: string
+          example: Heavy lifting
+        color:
+          type: string
+          example: html hex code of the color
+      required:
+        - id
+        - name
+        - color
     User:
       type: object
       properties:
@@ -855,6 +881,26 @@ paths:
           $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
+
+  /tags:
+    get:
+      summary: Get a list of all tags
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tag'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
 
   /users:
     get:
