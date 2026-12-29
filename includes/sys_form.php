@@ -19,12 +19,6 @@ function form_hidden($name, $value)
 /**
  * Rendert ein Zahlenfeld mit Buttons zum verstellen
  *
- * @param string $name
- * @param string $label
- * @param int $value
- * @param array $data_attributes
- * @param bool $isDisabled
- * @param string $class
  * @return string
  */
 function form_spinner(
@@ -34,6 +28,7 @@ function form_spinner(
     array $data_attributes = [],
     bool $isDisabled = false,
     string $class = '',
+    string $labelClass = '',
 ) {
     $id = 'spinner-' . $name;
     $attr = '';
@@ -52,7 +47,7 @@ function form_spinner(
                 ' . icon('plus-lg') . '
             </button>
         </div>
-        ', $id);
+        ', $id, '', $labelClass);
 }
 
 /**
@@ -322,7 +317,7 @@ function form_tags(string $name, string $label, string $value): string
  * @param string $class
  * @return string
  */
-function form_element($label, $input, $for = '', $class = '')
+function form_element($label, $input, $for = '', $class = '', string $labelClass = '')
 {
     $class = $class ? ' ' . $class : '';
 
@@ -331,7 +326,7 @@ function form_element($label, $input, $for = '', $class = '')
     }
 
     return '<div class="mb-3 ' . $class . '">'
-        . '<label class="form-label" for="' . $for . '">' . $label . '</label>'
+        . '<label class="form-label ' . $labelClass . '" for="' . $for . '">' . $label . '</label>'
         . $input
         . '</div>';
 }
