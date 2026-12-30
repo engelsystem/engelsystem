@@ -161,6 +161,8 @@ $route->addGroup(
                 $route->get('/shifttypes', 'Api\ShiftTypeController@index');
                 $route->get('/shifttypes/{shifttype_id:\d+}/shifts', 'Api\ShiftsController@entriesByShiftType');
 
+                $route->get('/tags', 'Api\TagsController@index');
+
                 $route->get('/users', 'Api\UsersController@index');
                 $route->get('/users/{user_id:(?:\d+|self)}', 'Api\UsersController@user');
                 $route->get('/users/{user_id:(?:\d+|self)}/angeltypes', 'Api\AngelTypeController@ofUser');

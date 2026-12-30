@@ -19,6 +19,7 @@ use Engelsystem\Models\Shifts\ScheduleShift;
 use Engelsystem\Models\Shifts\Shift;
 use Engelsystem\Models\Shifts\ShiftEntry;
 use Engelsystem\Models\Shifts\ShiftType;
+use Engelsystem\Models\Tag;
 use Engelsystem\Models\User\Contact;
 use Engelsystem\Models\User\PersonalData;
 use Engelsystem\Models\User\User;
@@ -71,6 +72,8 @@ class ShiftsControllerTest extends ApiBaseControllerTestCase
         $this->assertEquals($this->location->id, $shiftCData['location']['id'], 'Same location');
         $this->assertEquals($this->shiftC->shiftType->id, $shiftCData['shift_type']['id'], 'Shift type equals');
         $this->assertCount(2, $shiftCData['needed_angel_types']);
+        $this->assertArrayHasKey('tags', $shiftCData);
+        $this->assertCount(2, $shiftCData['tags']);
         // Has no users
         $entriesC = collect($shiftCData['needed_angel_types'])->sortBy('angeltype.id');
         $entry = $entriesC[0];
@@ -332,5 +335,12 @@ class ShiftsControllerTest extends ApiBaseControllerTestCase
             PersonalData::factory()->create(['user_id' => $user->id]);
             Contact::factory()->create(['user_id' => $user->id]);
         }
+
+        $tag1 = Tag::factory()->create();
+        $tag2 = Tag::factory()->create();
+
+        $this->shiftType->tags()->attach([$tag1->id]);
+        $this->shiftC->tags()->attach([$tag1->id]);
+        $this->shiftC->tags()->attach([$tag2->id]);
     }
 }

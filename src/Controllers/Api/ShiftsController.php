@@ -157,9 +157,10 @@ class ShiftsController extends ApiController
                 'shiftEntries.angelType',
                 'shiftEntries.user.contact',
                 'shiftEntries.user.personalData',
-                'shiftType',
+                'shiftType.tags',
                 'scheduleShift',
                 'schedule.shiftType.neededAngelTypes.angelType',
+                'tags',
             ])
             ->orderBy('start')
             ->get();

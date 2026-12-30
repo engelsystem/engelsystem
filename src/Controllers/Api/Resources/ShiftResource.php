@@ -16,6 +16,11 @@ class ShiftResource extends BasicResource
 
     public function toArray(array | Arrayable $location = []): array
     {
+        $tags = [];
+        foreach ($this->model->allTags as $tag) {
+            $tags[] = TagResource::toIdentifierArray($tag);
+        }
+
         return [
             'id' => $this->model->id,
             'name' => $this->model->title,
@@ -25,6 +30,7 @@ class ShiftResource extends BasicResource
             'location' => LocationResource::toIdentifierArray($location),
             'shift_type' => ShiftTypeResource::toIdentifierArray($this->model->shiftType),
             'schedule_guid' => $this->model->scheduleShift?->guid,
+            'tags' => $tags,
             'created_at' => $this->model->created_at,
             'updated_at' => $this->model->updated_at,
             'url' => url('/shifts', ['action' => 'view', 'shift_id' => $this->model->id]),
