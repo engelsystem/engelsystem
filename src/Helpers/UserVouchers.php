@@ -49,7 +49,7 @@ class UserVouchers
         }
 
         $vouchers -= $user->state->got_voucher;
-        $vouchers = floor($vouchers);
+        $vouchers = floor(round($vouchers, 2));
         if ($vouchers <= 0) {
             return 0;
         }
