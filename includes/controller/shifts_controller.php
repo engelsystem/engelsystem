@@ -205,6 +205,8 @@ function shift_edit_controller()
                 $needed_angel_types[$angeltype_id],
                 [],
                 (bool) ScheduleShift::whereShiftId($shift->id)->first(),
+                '',
+                $needed_angel_types[$angeltype_id] ? 'text-primary' : '',
             )
             . '</div>';
     }
