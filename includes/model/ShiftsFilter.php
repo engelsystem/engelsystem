@@ -32,7 +32,16 @@ class ShiftsFilter
     private $filled;
 
     /** @var int[] */
-    private $types;
+    private $locations = [];
+
+    /** @var int[] */
+    private $types = [];
+
+    /** Select all locations, just as if $locations contains all */
+    private bool $allLocations = true;
+
+    /** Select all own angel types in addition to $types */
+    private bool $ownTypes = true;
 
     /** @var int unix timestamp */
     private $startTime = null;
@@ -44,20 +53,18 @@ class ShiftsFilter
      * ShiftsFilter constructor.
      *
      * @param bool  $showFilledShifts
-     * @param int[] $locations
-     * @param int[] $angelTypes
+     * @param int[] $allLocationIds Reference for the `allLocations` filter type
+     * @param int[] $ownTypeIds Reference for the `ownTypes` filter type
      * @param int[] $includedTags
      * @param int[] $excludedTags
      */
     public function __construct(
         $showFilledShifts = false,
-        private $locations = [],
-        $angelTypes = [],
+        private $allLocationIds = [],
+        private $ownTypeIds = [],
         private array $includedTags = [],
         private array $excludedTags = []
     ) {
-        $this->types = $angelTypes;
-
         $this->filled = [
             ShiftsFilter::FILLED_FREE,
         ];
@@ -75,8 +82,10 @@ class ShiftsFilter
         return [
             'userShiftsAdmin' => $this->userShiftsAdmin,
             'filled'          => $this->filled,
-            'locations'       => $this->locations,
-            'types'           => $this->types,
+            'locations'       => $this->getLocations(),
+            'types'           => $this->getTypes(),
+            'allLocations'    => $this->allLocations,
+            'ownTypes'        => $this->ownTypes,
             'startTime'       => $this->startTime,
             'endTime'         => $this->endTime,
             'includedTags'    => $this->includedTags,
@@ -93,6 +102,8 @@ class ShiftsFilter
         $this->filled = $data['filled'] ?? [];
         $this->locations = $data['locations'] ?? [];
         $this->types = $data['types'] ?? [];
+        $this->allLocations = $data['allLocations'] ?? false;
+        $this->ownTypes = $data['ownTypes'] ?? false;
         $this->startTime = $data['startTime'] ?? null;
         $this->endTime = $data['endTime'] ?? null;
         $this->includedTags = $data['includedTags'] ?? [];
@@ -183,18 +194,21 @@ class ShiftsFilter
      */
     public function getTypes()
     {
-        if (count($this->types) == 0) {
-            return [0];
-        }
-        return $this->types;
+        $types = $this->ownTypes
+            ? array_unique(array_merge($this->types, $this->ownTypeIds))
+            : $this->types;
+
+        return $types ?: [0];
     }
 
     /**
      * @param int[] $types
+     * @param int[] $knownOwnTypes Own angel types at the time of selection
      */
-    public function setTypes($types)
+    public function setTypes($types, array $knownOwnTypes = [])
     {
         $this->types = $types;
+        $this->ownTypes = $knownOwnTypes && !array_diff($knownOwnTypes, $types);
     }
 
     /**
@@ -202,18 +216,17 @@ class ShiftsFilter
      */
     public function getLocations()
     {
-        if (count($this->locations) == 0) {
-            return [0];
-        }
-        return $this->locations;
+        return ($this->allLocations ? $this->allLocationIds : $this->locations) ?: [0];
     }
 
     /**
      * @param int[] $locations
+     * @param int[] $knownLocations All locations at the time of selection
      */
-    public function setLocations($locations)
+    public function setLocations($locations, array $knownLocations = [])
     {
         $this->locations = $locations;
+        $this->allLocations = $knownLocations && !array_diff($knownLocations, $locations);
     }
 
     /**
