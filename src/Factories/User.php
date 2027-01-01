@@ -126,21 +126,13 @@ class User
         $isPlannedArrivalDateEnabled = $this->config->get('enable_planned_arrival');
 
         if ($isPlannedArrivalDateEnabled) {
-            $isoBuildUpStartDate = $this->determineBuildUpStartDate();
+            $start = $this->determineBuildUpStartDate()->format('Y-m-d');
             /** @var DateTimeInterface|null $tearDownEndDate */
             $tearDownEndDate = $this->config->get('teardown_end');
 
+            $validationRules['planned_arrival_date'] = 'required|date|min:' . $start;
             if ($tearDownEndDate) {
-                $validationRules['planned_arrival_date'] = sprintf(
-                    'required|date|between:%s:%s',
-                    $isoBuildUpStartDate->format('Y-m-d'),
-                    $tearDownEndDate->format('Y-m-d')
-                );
-            } else {
-                $validationRules['planned_arrival_date'] = sprintf(
-                    'required|date|min:%s',
-                    $isoBuildUpStartDate->format('Y-m-d'),
-                );
+                $validationRules['planned_arrival_date'] .= '|max:' . $tearDownEndDate->format('Y-m-d');
             }
         }
 

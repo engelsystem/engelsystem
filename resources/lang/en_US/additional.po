@@ -86,8 +86,8 @@ msgstr "Please enter your planned date of arrival."
 msgid "validation.planned_arrival_date.min"
 msgstr "The planned date of arrival must not be before the build-up start date."
 
-msgid "validation.planned_arrival_date.between"
-msgstr "The planned date of arrival must be between the build-up and tear-down date."
+msgid "validation.planned_arrival_date.max"
+msgstr "The planned date of arrival must not be after the tear-down end date."
 
 msgid "schedule.edit.success"
 msgstr "The schedule was configured successfully."

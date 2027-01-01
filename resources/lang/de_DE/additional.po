@@ -91,8 +91,8 @@ msgstr "Bitte gib dein geplantes Ankunftsdatum an."
 msgid "validation.planned_arrival_date.min"
 msgstr "Das geplante Ankunftsdatum darf nicht vor Aufbaubeginn liegen."
 
-msgid "validation.planned_arrival_date.between"
-msgstr "Das geplante Ankunftsdatum muss zwischen Aufbaubeginn und Abbauende liegen."
+msgid "validation.planned_arrival_date.max"
+msgstr "Das geplante Ankunftsdatum darf nicht nach Abbauende liegen."
 
 msgid "schedule.edit.success"
 msgstr "Das Programm wurde erfolgreich konfiguriert."
