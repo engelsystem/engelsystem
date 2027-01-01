@@ -22,4 +22,12 @@ class TwigLoader extends FilesystemLoader
 
         return parent::findTemplate($name, $throw);
     }
+
+    /**
+     * The extended template is chosen at compile time, so the cache key includes the loader paths
+     */
+    public function getCacheKey(string $name): string
+    {
+        return parent::getCacheKey($name) . ':' . implode(':', $this->getPaths());
+    }
 }
