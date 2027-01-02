@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Engelsystem\Models\Shifts;
 
 use Carbon\Carbon;
+use Engelsystem\Models\AngelType;
 use Engelsystem\Models\BaseModel;
 use Engelsystem\Models\Location;
 use Engelsystem\Models\Tag;
@@ -271,5 +272,18 @@ class Shift extends BaseModel
         }
 
         return config('night_shifts')['multiplier'];
+    }
+
+    /**
+     * Get the angel types that users have signed up as for this shift.
+     */
+    public function getSignedUpAngelTypes(): Collection
+    {
+        return AngelType::query()
+            ->select('angel_types.*')
+            ->join('shift_entries', 'shift_entries.angel_type_id', '=', 'angel_types.id')
+            ->where('shift_entries.shift_id', '=', $this->id)
+            ->distinct()
+            ->get();
     }
 }

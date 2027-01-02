@@ -314,18 +314,15 @@ function User_last_shift_render($user)
         . '</span>';
 }
 
-/**
- * @param array $needed_angel_type
- * @return string
- */
-function User_view_shiftentries($needed_angel_type)
+function User_view_shiftentries(Shift $shift, AngelType $angelType): string
 {
     $shift_info = '<br><b><a href="'
-        . url('/angeltypes', ['action' => 'view', 'angeltype_id' => $needed_angel_type['id']])
-        . '">' . htmlspecialchars($needed_angel_type['name']) . '</a>:</b> ';
+        . url('/angeltypes', ['action' => 'view', 'angeltype_id' => $angelType->id])
+        . '">' . htmlspecialchars($angelType->name) . '</a>:</b> ';
 
     $shift_entries = [];
-    foreach (collect($needed_angel_type['users'])->sortBy('name', SORT_STRING | SORT_FLAG_CASE) as $user_shift) {
+    $usersForShift = $angelType->getUsersForShift($shift);
+    foreach ($usersForShift->sortBy('name', SORT_STRING | SORT_FLAG_CASE) as $user_shift) {
         $member = User_Nick_render($user_shift);
         if ($user_shift['freeloaded_by']) {
             $member = '<del>' . $member . '</del>';
@@ -364,8 +361,8 @@ function User_view_myshift(Shift $shift, $user_source, $its_me, $supporter)
     if ($shift->title) {
         $shift_info .= '<br /><a href="' . shift_link($shift) . '">' . htmlspecialchars($shift->title) . '</a>';
     }
-    foreach ($shift->needed_angeltypes as $needed_angel_type) {
-        $shift_info .= User_view_shiftentries($needed_angel_type);
+    foreach ($shift->getSignedUpAngelTypes() as $angelType) {
+        $shift_info .= User_view_shiftentries($shift, $angelType);
     }
 
     $shift_info = div('table-myshifts-shift-info-limit-height', $shift_info);
