@@ -388,7 +388,7 @@ function user_angeltype_add_controller(): array
                 $userAngelType->supporter = true;
             }
             if ($request->hasPostData('auto_confirm_user') || $setSupporter) {
-                $userAngelType->confirmUser()->associate($user_source);
+                $userAngelType->confirmUser()->associate(auth()->user());
             }
             $userAngelType->save();
 
