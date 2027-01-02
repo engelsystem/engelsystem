@@ -1,7 +1,6 @@
 <?php
 
 use Carbon\CarbonInterval;
-use Engelsystem\Database\Db;
 use Engelsystem\Events\DataEvent;
 use Engelsystem\Helpers\Carbon;
 use Engelsystem\Helpers\Goodie;
@@ -177,31 +176,6 @@ function user_controller()
     }
 
     $shifts = Shifts_by_user($user_source->id, true);
-    foreach ($shifts as $shift) {
-        // TODO: Move queries to model
-        $shift->needed_angeltypes = Db::select(
-            '
-            SELECT DISTINCT `angel_types`.*
-            FROM `shift_entries`
-            JOIN `angel_types` ON `shift_entries`.`angel_type_id`=`angel_types`.`id`
-            WHERE `shift_entries`.`shift_id` = ?
-            ORDER BY `angel_types`.`name`
-            ',
-            [$shift->id]
-        );
-        $neededAngeltypes = $shift->needed_angeltypes;
-        foreach ($neededAngeltypes as &$needed_angeltype) {
-            $needed_angeltype['users'] = User::query()
-                ->select(['users.*', 'shift_entries.freeloaded_by'])
-                ->from('shift_entries')
-                ->join('users', 'shift_entries.user_id', 'users.id')
-                ->where('shift_entries.shift_id', $shift->id)
-                ->where('shift_entries.angel_type_id', $needed_angeltype['id'])
-                ->with('state')
-                ->get();
-        }
-        $shift->needed_angeltypes = $neededAngeltypes;
-    }
 
     if (empty($user_source->api_key)) {
         auth()->resetApiKey($user_source);

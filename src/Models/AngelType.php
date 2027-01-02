@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Engelsystem\Models;
 
 use Engelsystem\Models\Shifts\NeededAngelType;
+use Engelsystem\Models\Shifts\Shift;
 use Engelsystem\Models\Shifts\ShiftEntry;
 use Engelsystem\Models\User\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -131,5 +132,20 @@ class AngelType extends BaseModel
     {
         parent::boot();
         static::addGlobalScope('order', fn(Builder $builder) => $builder->orderBy('name'));
+    }
+
+    /**
+     * Get the users that have signed up for a shift as this angel type.
+     */
+    public function getUsersForShift(Shift $shift): Collection
+    {
+        return User::query()
+            ->select(['users.*', 'shift_entries.freeloaded_by'])
+            ->from('shift_entries')
+            ->join('users', 'shift_entries.user_id', 'users.id')
+            ->where('shift_entries.shift_id', $shift->id)
+            ->where('shift_entries.angel_type_id', $this->id)
+            ->with('state')
+            ->get();
     }
 }
